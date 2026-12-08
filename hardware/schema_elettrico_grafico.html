@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Boosted Board XRB Emulator v5.0 — Layout PCB 65×56 mm &amp; Schema Elettrico Completo (SORA 0.2)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .header {
+      max-width: 1400px;
+      margin: 0 auto 20px auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 24px;
+    }
+    .header h1 {
+      margin: 0 0 6px 0;
+      font-size: 20px;
+      color: #fff;
+    }
+    .header p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13.5px;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.35);
+    }
+    .tab-btn:hover:not(.active) {
+      border-color: #64748b;
+    }
+    .panel {
+      display: none;
+      max-width: 1400px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .panel.active {
+      display: block;
+    }
+    .svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 12px;
+      border: 2px solid #cbd5e1;
+    }
+    .svg-wrap.pcb-dark {
+      background: #09101d;
+      border-color: #334155;
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+    .info-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+    }
+    .info-box h3 {
+      margin: 0 0 8px 0;
+      font-size: 14.5px;
+      color: var(--accent);
+    }
+    .info-box ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+    @media print {
+      body { background: #fff; color: #000; padding: 0; }
+      .header { border: none; background: #fff; color: #000; }
+      .tabs { display: none; }
+      .panel { display: block !important; border: none; background: #fff; margin-bottom: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div>
+      <h1>⚡ Boosted Board Mini X / XR — Schema Elettrico Classico &amp; Layout PCB 65,0 × 56,0 mm (BOOSTED - SORA 0.2)</h1>
+      <p><strong>Edizione SORA 0.2</strong> | <strong>Buck XL7015 Reale (40 × 12.5 mm)</strong> | <strong>D_BUCK &amp; Resistenze Passo ≥8.5 mm</strong> | <strong>Serigrafia Parlante con Colori Cavi</strong> | <strong>XIAO USB-C a Destra</strong></p>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('sch')">🔌 Vista 1: Schema Elettrico Completo v5.0 (Stile Classico)</button>
+      <button class="tab-btn" onclick="showTab('pcb')">📐 Vista 2: Layout PCB 65.0 × 56.0 mm (SORA 0.2)</button>
+      <button class="tab-btn" onclick="window.print()">🖨️ Stampa Schemi</button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PANNELLO 1: SCHEMA ELETTRICO COMPLETO STILE CLASSICO INEQUIVOCABILE    -->
+  <!-- ===================================================================== -->
+  <div id="panel-sch" class="panel active">
+    <div class="svg-wrap">
+      <svg viewBox="0 0 1420 920" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
+        <!-- 1. SFONDI DELLE 3 ZONE DISEGNATI PER PRIMI (NESSUN FILO COPERTO!) -->
+        <rect x="8" y="8" width="1404" height="904" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="2.5"/>
+        <text x="28" y="38" fill="#0f172a" font-size="18" font-weight="bold">SCHEMA ELETTRICO DEFINITIVO v5.0 (SORA 0.2) — EMULATORE XRB BOOSTED + BMS JBD OPTOISOLATO (3x PC817)</text>
+
+        <!-- Zona 1: Lato B- -->
+        <rect x="24" y="54" width="446" height="838" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="2" stroke-dasharray="8,4"/>
+        <text x="40" y="80" fill="#b45309" font-size="15" font-weight="bold">DOMINIO 1: LATO CELLE / BMS (Rif: B- / BMS_GND)</text>
+        <text x="40" y="99" fill="#dc2626" font-size="12" font-weight="bold">⚠️ Isolato galvanicamente: MAI unire B- con C-!</text>
+
+        <!-- Barriera Ottica -->
+        <rect x="488" y="54" width="254" height="838" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.5" stroke-dasharray="6,4"/>
+        <text x="615" y="80" fill="#5b21b6" font-size="15" font-weight="bold" text-anchor="middle">BARRIERA OTTICA (3x PC817)</text>
+        <text x="615" y="99" fill="#6d28d9" font-size="12" font-weight="bold" text-anchor="middle">Isolamento Galvanico 5000 Vrms</text>
+
+        <!-- Zona 2: Lato C- -->
+        <rect x="760" y="54" width="636" height="838" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="2" stroke-dasharray="8,4"/>
+        <text x="778" y="80" fill="#0369a1" font-size="15" font-weight="bold">DOMINIO 2: LOGICA XIAO ESP32-S3 + CAN ESC + BUCK 5V (Rif: C- / GND)</text>
+        <text x="778" y="99" fill="#0f766e" font-size="12" font-weight="bold">✅ C_IN (33µF 100V) e C_OUT (100µF 50V) su piazzole PCB | R4 ($20\,\text{k}\Omega$) a passo 3.4mm</text>
+
+        <!-- ================================================================= -->
+        <!-- 2. COMPONENTI E FILI DOMINIO 1 (LATO B-)                          -->
+        <!-- ================================================================= -->
+        <!-- Connettore BMS UART (4-Pin) -->
+        <rect x="42" y="140" width="155" height="175" rx="5" fill="#ffffff" stroke="#991b1b" stroke-width="2.2"/>
+        <text x="45" y="130" fill="#991b1b" font-size="13" font-weight="bold">J_BMS_UART (4-Pin)</text>
+        <text x="54" y="174" fill="#dc2626" font-size="12" font-weight="bold">1: BMS_V+ (40-54.6V)</text>
+        <text x="54" y="214" fill="#1d4ed8" font-size="12" font-weight="bold">2: BMS_RX (Input)</text>
+        <text x="54" y="254" fill="#047857" font-size="12" font-weight="bold">3: BMS_TX (Output)</text>
+        <text x="54" y="294" fill="#111827" font-size="12" font-weight="bold">4: BMS_GND (B-)</text>
+        <!-- Terminali pin -->
+        <circle cx="197" cy="170" r="3.5" fill="#dc2626"/>
+        <circle cx="197" cy="210" r="3.5" fill="#1d4ed8"/>
+        <circle cx="197" cy="250" r="3.5" fill="#047857"/>
+        <circle cx="197" cy="290" r="3.5" fill="#111827"/>
+
+        <!-- R4 = 20 kOhm tra BMS_V+ (y=170) e U3 Pin 4 (x=512, y=170) - CONTINUO SENZA INTERRUZIONI! -->
+        <line x1="197" y1="170" x2="265" y2="170" stroke="#dc2626" stroke-width="2.6"/>
+        <rect x="265" y="154" width="105" height="32" rx="4" fill="#fef2f2" stroke="#991b1b" stroke-width="2.2"/>
+        <text x="317" y="175" fill="#991b1b" font-size="13" font-weight="bold" text-anchor="middle">R4 = 20 kΩ</text>
+        <line x1="370" y1="170" x2="512" y2="170" stroke="#dc2626" stroke-width="2.6"/>
+        <text x="441" y="162" fill="#991b1b" font-size="10.5" font-weight="bold" text-anchor="middle">U3_COL</text>
+
+        <!-- LED1 Verde (Stato + Clamp) tra BMS_RX e BMS_GND (B-) -->
+        <rect x="248" y="345" width="176" height="98" rx="6" fill="#f0fdf4" stroke="#15803d" stroke-width="2.2"/>
+        <text x="336" y="366" fill="#166534" font-size="12.5" font-weight="bold" text-anchor="middle">LED1 VERDE (Stato + Clamp)</text>
+        <!-- Simbolo diodo LED tra x=380 (Anodo) e x=290 (Catodo) su y=395 -->
+        <line x1="424" y1="382" x2="365" y2="382" stroke="#1d4ed8" stroke-width="2.2"/>
+        <polygon points="365,372 365,392 343,382" fill="#22c55e" stroke="#15803d" stroke-width="1.8"/>
+        <line x1="343" y1="371" x2="343" y2="393" stroke="#15803d" stroke-width="2.5"/>
+        <line x1="343" y1="382" x2="248" y2="382" stroke="#111827" stroke-width="2.2"/>
+        <text x="392" y="376" fill="#1d4ed8" font-size="10.5" font-weight="bold">A (RX)</text>
+        <text x="275" y="376" fill="#111827" font-size="10.5" font-weight="bold">K (B-)</text>
+        <text x="336" y="416" fill="#15803d" font-size="11" text-anchor="middle">Clamp ~2.1V su BMS_RX</text>
+        <text x="336" y="433" fill="#166534" font-size="10.5" font-weight="bold" text-anchor="middle">Pos PCB: X=32.5, Y=11.5 mm</text>
+
+        <!-- Connettore BMS SW (2-Pin) + SW1 Switch a Scatto -->
+        <rect x="42" y="520" width="155" height="95" rx="5" fill="#ffffff" stroke="#991b1b" stroke-width="2.2"/>
+        <text x="45" y="510" fill="#991b1b" font-size="13" font-weight="bold">J_BMS_SW (2-Pin)</text>
+        <text x="56" y="555" fill="#111827" font-size="12" font-weight="bold">1: BMS_SW_A</text>
+        <text x="56" y="595" fill="#111827" font-size="12" font-weight="bold">2: BMS_SW_B</text>
+        <circle cx="197" cy="550" r="3.5" fill="#047857"/>
+        <circle cx="197" cy="590" r="3.5" fill="#047857"/>
+
+        <rect x="248" y="515" width="195" height="105" rx="6" fill="#ecfdf5" stroke="#047857" stroke-width="2.2"/>
+        <text x="345" y="538" fill="#065f46" font-size="12.5" font-weight="bold" text-anchor="middle">SW1: SWITCH A SCATTO</text>
+        <!-- Simbolo interruttore bistabile -->
+        <line x1="197" y1="550" x2="310" y2="550" stroke="#047857" stroke-width="2.5"/>
+        <circle cx="314" cy="550" r="4" fill="#ffffff" stroke="#047857" stroke-width="2"/>
+        <line x1="318" y1="548" x2="365" y2="532" stroke="#047857" stroke-width="2.8"/>
+        <circle cx="368" cy="550" r="4" fill="#ffffff" stroke="#047857" stroke-width="2"/>
+        <polyline points="197,590 390,590 390,550 372,550" fill="none" stroke="#047857" stroke-width="2.5"/>
+        <text x="345" y="578" fill="#047857" font-size="11" text-anchor="middle">Bistabile ON/OFF (Non Momentary)</text>
+        <text x="345" y="608" fill="#065f46" font-size="10.5" font-weight="bold" text-anchor="middle">Pos PCB: X=32.5, Y=20.5 mm</text>
+
+        <!-- ================================================================= -->
+        <!-- 3. BARRIERA OTTICA: 3x OPTOISOLATORI PC817 (U3, U2, U1)            -->
+        <!-- ================================================================= -->
+        <!-- U3: PC817 (Zero-Drain Switch) -->
+        <rect x="512" y="140" width="206" height="118" rx="6" fill="#ffffff" stroke="#4c1d95" stroke-width="2.5"/>
+        <text x="615" y="132" fill="#4c1d95" font-size="12.5" font-weight="bold" text-anchor="middle">U3: PC817 (Zero-Drain Switch)</text>
+        <text x="522" y="174" fill="#991b1b" font-size="11.5" font-weight="bold">4 (Col)</text>
+        <text x="522" y="234" fill="#1d4ed8" font-size="11.5" font-weight="bold">3 (Emi)</text>
+        <text x="708" y="174" fill="#dc2626" font-size="11.5" font-weight="bold" text-anchor="end">1* (Ano)</text>
+        <text x="708" y="234" fill="#111827" font-size="11.5" font-weight="bold" text-anchor="end">2 (Cat)</text>
+        <!-- Simbolo interno U3 (Fototransistor a SX, LED a DX) -->
+        <line x1="585" y1="180" x2="585" y2="218" stroke="#4c1d95" stroke-width="2.5"/>
+        <line x1="568" y1="170" x2="585" y2="190" stroke="#4c1d95" stroke-width="2"/>
+        <line x1="568" y1="230" x2="585" y2="208" stroke="#4c1d95" stroke-width="2"/>
+        <polygon points="635,190 655,190 645,208" fill="#a855f7" stroke="#4c1d95" stroke-width="1.5"/>
+        <line x1="635" y1="209" x2="655" y2="209" stroke="#4c1d95" stroke-width="2"/>
+        <text x="615" y="205" fill="#7c3aed" font-size="14" font-weight="bold" text-anchor="middle">↞</text>
+        <circle cx="512" cy="170" r="3.5" fill="#dc2626"/>
+        <circle cx="512" cy="230" r="3.5" fill="#1d4ed8"/>
+        <circle cx="718" cy="170" r="3.5" fill="#dc2626"/>
+        <circle cx="718" cy="230" r="3.5" fill="#111827"/>
+
+        <!-- U2: PC817 (XIAO D6 -> BMS_RX) -->
+        <rect x="512" y="305" width="206" height="118" rx="6" fill="#ffffff" stroke="#4c1d95" stroke-width="2.5"/>
+        <text x="615" y="297" fill="#4c1d95" font-size="12.5" font-weight="bold" text-anchor="middle">U2: PC817 (XIAO D6 -&gt; BMS_RX)</text>
+        <text x="522" y="339" fill="#1d4ed8" font-size="11.5" font-weight="bold">4 (Col)</text>
+        <text x="522" y="399" fill="#111827" font-size="11.5" font-weight="bold">3 (Emi)</text>
+        <text x="708" y="339" fill="#dc2626" font-size="11.5" font-weight="bold" text-anchor="end">1* (Ano)</text>
+        <text x="708" y="399" fill="#1d4ed8" font-size="11.5" font-weight="bold" text-anchor="end">2 (Cat)</text>
+        <line x1="585" y1="345" x2="585" y2="383" stroke="#4c1d95" stroke-width="2.5"/>
+        <line x1="568" y1="335" x2="585" y2="355" stroke="#4c1d95" stroke-width="2"/>
+        <line x1="568" y1="395" x2="585" y2="373" stroke="#4c1d95" stroke-width="2"/>
+        <polygon points="635,355 655,355 645,373" fill="#a855f7" stroke="#4c1d95" stroke-width="1.5"/>
+        <line x1="635" y1="374" x2="655" y2="374" stroke="#4c1d95" stroke-width="2"/>
+        <text x="615" y="370" fill="#7c3aed" font-size="14" font-weight="bold" text-anchor="middle">↞</text>
+        <circle cx="512" cy="335" r="3.5" fill="#1d4ed8"/>
+        <circle cx="512" cy="395" r="3.5" fill="#111827"/>
+        <circle cx="718" cy="335" r="3.5" fill="#dc2626"/>
+        <circle cx="718" cy="395" r="3.5" fill="#1d4ed8"/>
+
+        <!-- U1: PC817 (BMS_TX -> XIAO D7) -->
+        <rect x="512" y="470" width="206" height="118" rx="6" fill="#ffffff" stroke="#4c1d95" stroke-width="2.5"/>
+        <text x="615" y="462" fill="#4c1d95" font-size="12.5" font-weight="bold" text-anchor="middle">U1: PC817 (BMS_TX -&gt; XIAO D7)</text>
+        <text x="522" y="504" fill="#047857" font-size="11.5" font-weight="bold">1* (Ano)</text>
+        <text x="522" y="564" fill="#111827" font-size="11.5" font-weight="bold">2 (Cat)</text>
+        <text x="708" y="504" fill="#dc2626" font-size="11.5" font-weight="bold" text-anchor="end">4 (Col)</text>
+        <text x="708" y="564" fill="#047857" font-size="11.5" font-weight="bold" text-anchor="end">3 (Emi)</text>
+        <!-- Simbolo interno U1 (LED a SX, Fototransistor a DX) -->
+        <polygon points="565,520 585,520 575,538" fill="#a855f7" stroke="#4c1d95" stroke-width="1.5"/>
+        <line x1="565" y1="539" x2="585" y2="539" stroke="#4c1d95" stroke-width="2"/>
+        <text x="612" y="535" fill="#7c3aed" font-size="14" font-weight="bold" text-anchor="middle">↠</text>
+        <line x1="640" y1="510" x2="640" y2="548" stroke="#4c1d95" stroke-width="2.5"/>
+        <line x1="657" y1="500" x2="640" y2="520" stroke="#4c1d95" stroke-width="2"/>
+        <line x1="657" y1="560" x2="640" y2="538" stroke="#4c1d95" stroke-width="2"/>
+        <circle cx="512" cy="500" r="3.5" fill="#047857"/>
+        <circle cx="512" cy="560" r="3.5" fill="#111827"/>
+        <circle cx="718" cy="500" r="3.5" fill="#dc2626"/>
+        <circle cx="718" cy="560" r="3.5" fill="#047857"/>
+
+        <!-- FILI LATO B- VERSO U3, U2, U1 -->
+        <!-- Rete BMS_RX (Blu): da J_BMS_UART pin 2 (197,210) -> U3 pin 3 (512,230), U2 pin 4 (512,335) e LED1 Anodo (424,382) -->
+        <polyline points="197,210 448,210 448,230 512,230" fill="none" stroke="#1d4ed8" stroke-width="2.5"/>
+        <polyline points="448,230 448,335 512,335" fill="none" stroke="#1d4ed8" stroke-width="2.5"/>
+        <polyline points="448,335 448,382 424,382" fill="none" stroke="#1d4ed8" stroke-width="2.5"/>
+        <circle cx="448" cy="230" r="4.5" fill="#1d4ed8"/>
+        <circle cx="448" cy="335" r="4.5" fill="#1d4ed8"/>
+
+        <!-- Rete BMS_TX (Verde): da J_BMS_UART pin 3 (197,250) -> U1 pin 1 (512,500) -->
+        <polyline points="197,250 472,250 472,500 512,500" fill="none" stroke="#047857" stroke-width="2.5"/>
+
+        <!-- Dorsale BMS_GND / B- (Nera): da J_BMS_UART pin 4 (197,290) -> LED1 Catodo (248,382), U2 pin 3 (512,395), U1 pin 2 (512,560) + Simbolo Massa B- -->
+        <polyline points="197,290 222,290 222,382 248,382" fill="none" stroke="#111827" stroke-width="2.6"/>
+        <polyline points="222,382 222,450 495,450 495,395 512,395" fill="none" stroke="#111827" stroke-width="2.6"/>
+        <polyline points="495,450 495,560 512,560" fill="none" stroke="#111827" stroke-width="2.6"/>
+        <line x1="222" y1="450" x2="222" y2="480" stroke="#111827" stroke-width="2.6"/>
+        <!-- Simbolo triangolare B- isolato -->
+        <polygon points="210,480 234,480 222,496" fill="none" stroke="#111827" stroke-width="2.2"/>
+        <text x="222" y="510" fill="#111827" font-size="11" font-weight="bold" text-anchor="middle">B- (BMS_GND)</text>
+        <circle cx="222" cy="382" r="4.5" fill="#111827"/>
+        <circle cx="222" cy="450" r="4.5" fill="#111827"/>
+        <circle cx="495" cy="450" r="4.5" fill="#111827"/>
+
+        <!-- ================================================================= -->
+        <!-- 4. DOMINIO 2 (LATO C-): TUTTI I COMPONENTI E TUTTI I PERCORSI!     -->
+        <!-- ================================================================= -->
+        <!-- Dorsale 3V3 (Rossa): parte da XIAO Pin 12 (1040,170) verso sinistra fino a x=935 e scende verso R3, U1 e MCU-230 -->
+        <polyline points="1040,170 935,170 935,500" fill="none" stroke="#dc2626" stroke-width="2.6"/>
+        <text x="988" y="162" fill="#dc2626" font-size="10.5" font-weight="bold" text-anchor="middle">+3.3V (3V3)</text>
+
+        <!-- R5 = 470 Ohm (tra U3 Pin 1 e XIAO D3 / GPIO4 — COMPLETAMENTE SEPARATO dal 3V3!) -->
+        <line x1="718" y1="170" x2="795" y2="170" stroke="#9333ea" stroke-width="2.5"/>
+        <rect x="795" y="155" width="88" height="30" rx="4" fill="#faf5ff" stroke="#7e22ce" stroke-width="2"/>
+        <text x="839" y="175" fill="#7e22ce" font-size="12.5" font-weight="bold" text-anchor="middle">R5 = 470 Ω</text>
+        <!-- Percorso Viola: scende a x=905 (prima della dorsale rossa 3V3) fino a y=285 e scavalca con ponticello la linea 3V3 fino a XIAO D3 -->
+        <path d="M 883,170 L 905,170 L 905,285 L 929,285 A 6,6 0 0,1 941,285 L 1040,285" fill="none" stroke="#9333ea" stroke-width="2.6"/>
+        <text x="988" y="275" fill="#7e22ce" font-size="10.5" font-weight="bold" text-anchor="middle">XIAO_D3 (U3_CTRL)</text>
+
+        <!-- R3 = 470 Ohm (tra U2 Pin 1 e dorsale 3V3 a x=935) -->
+        <line x1="718" y1="335" x2="795" y2="335" stroke="#dc2626" stroke-width="2.5"/>
+        <rect x="795" y="320" width="88" height="30" rx="4" fill="#fef2f2" stroke="#991b1b" stroke-width="2"/>
+        <text x="839" y="340" fill="#991b1b" font-size="12.5" font-weight="bold" text-anchor="middle">R3 = 470 Ω</text>
+        <line x1="883" y1="335" x2="935" y2="335" stroke="#dc2626" stroke-width="2.6"/>
+        <circle cx="935" cy="335" r="4.5" fill="#dc2626"/>
+
+        <!-- U1 Pin 4 (Collettore) collegato alla dorsale 3V3 (x=935) -->
+        <line x1="718" y1="500" x2="935" y2="500" stroke="#dc2626" stroke-width="2.6"/>
+        <circle cx="935" cy="500" r="4.5" fill="#dc2626"/>
+
+        <!-- U2 Pin 2 (Catodo) -> XIAO D6 (y=395 diretto!) -->
+        <line x1="718" y1="395" x2="1040" y2="395" stroke="#1d4ed8" stroke-width="2.5"/>
+        <text x="839" y="387" fill="#1d4ed8" font-size="11" font-weight="bold" text-anchor="middle">XIAO_D6 (BMS_TX)</text>
+
+        <!-- U1 Pin 3 (Emettitore) -> R2 (2.2k Pull-Down) e sale ESCLUSIVAMENTE a XIAO D7 (y=435) SENZA TOCCARE MCU-230! -->
+        <polyline points="718,560 968,560 968,435 1040,435" fill="none" stroke="#047857" stroke-width="2.6"/>
+        <text x="895" y="551" fill="#047857" font-size="11" font-weight="bold" text-anchor="middle">XIAO_D7 (BMS_RX)</text>
+        <!-- Derivazione verso R2 = 2.2 kOhm a x=840 -->
+        <circle cx="840" cy="560" r="4.5" fill="#047857"/>
+        <line x1="840" y1="560" x2="840" y2="595" stroke="#047857" stroke-width="2.5"/>
+        <rect x="824" y="595" width="32" height="72" rx="4" fill="#fef2f2" stroke="#991b1b" stroke-width="2"/>
+        <text x="865" y="630" fill="#991b1b" font-size="12" font-weight="bold">R2 = 2.2 kΩ</text>
+        <text x="865" y="646" fill="#7f1d1d" font-size="10.5">(Pull-Down D7)</text>
+        <!-- Da R2 scende sulla dorsale comune C- (y=850) -->
+        <line x1="840" y1="667" x2="840" y2="850" stroke="#111827" stroke-width="2.5"/>
+        <circle cx="840" cy="850" r="4.5" fill="#111827"/>
+
+        <!-- Da U3 Pin 2 (Catodo, 718,230) scende a x=772 direttamente sulla dorsale comune C- (y=850) -->
+        <polyline points="718,230 772,230 772,850" fill="none" stroke="#111827" stroke-width="2.5"/>
+        <circle cx="772" cy="850" r="4.5" fill="#111827"/>
+        <text x="780" y="265" fill="#111827" font-size="10.5" font-weight="bold" transform="rotate(90 780,265)">Catodo U3 -&gt; C-</text>
+
+        <!-- ================================================================= -->
+        <!-- BOX 1 DOMINIO 2: SEEED STUDIO XIAO ESP32-S3 (x=1040..1300, y=135..465) -->
+        <!-- ================================================================= -->
+        <rect x="1040" y="135" width="260" height="345" rx="8" fill="#ffffff" stroke="#0f172a" stroke-width="2.6"/>
+        <text x="1170" y="158" fill="#0f172a" font-size="13.5" font-weight="bold" text-anchor="middle">SEEED XIAO ESP32-S3</text>
+        <text x="1170" y="174" fill="#0f766e" font-size="10.5" font-weight="bold" text-anchor="middle">(Ruotato 90° — USB-C su Bordo DX)</text>
+
+        <!-- Pin sinistri XIAO -->
+        <circle cx="1040" cy="170" r="3.5" fill="#dc2626"/>
+        <text x="1052" y="174" fill="#dc2626" font-size="11.5" font-weight="bold">Pin 12: 3V3 (Out 3.3V)</text>
+
+        <circle cx="1040" cy="215" r="3.5" fill="#ea580c"/>
+        <text x="1052" y="219" fill="#c2410c" font-size="11.5" font-weight="bold">Pin 14: 5V (In &lt;- D_BUCK)</text>
+
+        <circle cx="1040" cy="250" r="3.5" fill="#111827"/>
+        <text x="1052" y="254" fill="#111827" font-size="11.5" font-weight="bold">Pin 13: GND (Massa C-)</text>
+
+        <circle cx="1040" cy="285" r="3.5" fill="#9333ea"/>
+        <text x="1052" y="289" fill="#9333ea" font-size="11.5" font-weight="bold">Pin 4: D3 / GPIO4 (U3_CTRL Blink)</text>
+
+        <circle cx="1040" cy="320" r="3.5" fill="#7c3aed"/>
+        <text x="1052" y="324" fill="#7c3aed" font-size="11.5" font-weight="bold">Pin 2: D1 / GPIO2 (TWAI_TX)</text>
+
+        <circle cx="1040" cy="355" r="3.5" fill="#0284c7"/>
+        <text x="1052" y="359" fill="#0284c7" font-size="11.5" font-weight="bold">Pin 3: D2 / GPIO3 (TWAI_RX)</text>
+
+        <circle cx="1040" cy="395" r="3.5" fill="#1d4ed8"/>
+        <text x="1052" y="399" fill="#1d4ed8" font-size="11.5" font-weight="bold">Pin 7: D6 / GPIO43 (BMS_TX)</text>
+
+        <circle cx="1040" cy="435" r="3.5" fill="#047857"/>
+        <text x="1052" y="439" fill="#047857" font-size="11.5" font-weight="bold">Pin 8: D7 / GPIO44 (BMS_RX)</text>
+
+        <!-- Porta USB-C disegnata sul lato destro dello XIAO -->
+        <rect x="1288" y="255" width="22" height="75" rx="3" fill="#475569" stroke="#0f172a" stroke-width="2"/>
+        <text x="1299" y="293" fill="#ffffff" font-size="9.5" font-weight="bold" text-anchor="middle" transform="rotate(90 1299,293)">USB-C</text>
+
+        <!-- ================================================================= -->
+        <!-- BOX 2 DOMINIO 2: MODULO MCU-230 CAN (6-Pin in Fila, x=1040..1265, y=500..695) -->
+        <!-- ================================================================= -->
+        <rect x="1040" y="500" width="225" height="195" rx="8" fill="#ffffff" stroke="#4c1d95" stroke-width="2.5"/>
+        <text x="1152" y="522" fill="#4c1d95" font-size="13" font-weight="bold" text-anchor="middle">MCU-230 (SN65HVD230)</text>
+        <text x="1152" y="537" fill="#6d28d9" font-size="10" font-weight="bold" text-anchor="middle">(6 Pin in Fila 2.54mm | R2=0Ω a GND)</text>
+
+        <!-- Pin sinistri MCU-230: 1:3V3, 2:GND, 3:CTX, 4:CRX -->
+        <circle cx="1040" cy="560" r="3.5" fill="#dc2626"/>
+        <text x="1052" y="564" fill="#dc2626" font-size="11.5" font-weight="bold">1: 3V3 (Alim. 3.3V)</text>
+
+        <circle cx="1040" cy="595" r="3.5" fill="#111827"/>
+        <text x="1052" y="599" fill="#111827" font-size="11.5" font-weight="bold">2: GND (C- + Pin 8 Rs)</text>
+
+        <circle cx="1040" cy="635" r="3.5" fill="#7c3aed"/>
+        <text x="1052" y="639" fill="#7c3aed" font-size="11.5" font-weight="bold">3: CTX (&lt;- XIAO D1)</text>
+
+        <circle cx="1040" cy="670" r="3.5" fill="#0284c7"/>
+        <text x="1052" y="674" fill="#0284c7" font-size="11.5" font-weight="bold">4: CRX (-&gt; XIAO D2)</text>
+
+        <!-- Pin destri MCU-230: 5:CANH, 6:CANL verso ESC CAN (2-Pin) -->
+        <circle cx="1265" cy="585" r="3.5" fill="#d97706"/>
+        <text x="1253" y="589" fill="#b45309" font-size="11.5" font-weight="bold" text-anchor="end">5: CANH</text>
+
+        <circle cx="1265" cy="635" r="3.5" fill="#0284c7"/>
+        <text x="1253" y="639" fill="#0369a1" font-size="11.5" font-weight="bold" text-anchor="end">6: CANL</text>
+
+        <!-- Connettore ESC CAN (SOLO 2 PIN: CAN_H e CAN_L — Cavetto Blu NON collegato!) -->
+        <rect x="1305" y="555" width="80" height="105" rx="5" fill="#ffffff" stroke="#047857" stroke-width="2.4"/>
+        <text x="1345" y="546" fill="#047857" font-size="12" font-weight="bold" text-anchor="middle">ESC CAN (2p)</text>
+        <circle cx="1305" cy="585" r="3.5" fill="#d97706"/>
+        <text x="1314" y="589" fill="#b45309" font-size="11" font-weight="bold">1: CAN_H</text>
+        <text x="1314" y="602" fill="#92400e" font-size="9.5">(Giallo)</text>
+        <circle cx="1305" cy="635" r="3.5" fill="#0284c7"/>
+        <text x="1314" y="639" fill="#0369a1" font-size="11" font-weight="bold">2: CAN_L</text>
+        <text x="1314" y="652" fill="#075985" font-size="9.5">(Bianco)</text>
+
+        <!-- Fili CANH e CANL da MCU-230 a ESC CAN -->
+        <line x1="1265" y1="585" x2="1305" y2="585" stroke="#d97706" stroke-width="2.8"/>
+        <line x1="1265" y1="635" x2="1305" y2="635" stroke="#0284c7" stroke-width="2.8"/>
+        <text x="1340" y="676" fill="#dc2626" font-size="10" font-weight="bold" text-anchor="middle">🚫 Cavo Blu ESC</text>
+        <text x="1340" y="689" fill="#dc2626" font-size="9.5" font-weight="bold" text-anchor="middle">NON collegato!</text>
+
+        <!-- FILI ESPLICITI TRA XIAO ESP32-S3 E MCU-230 -->
+        <!-- 1. Alimentazione 3.3V da dorsale 3V3 (935,500) a MCU-230 Pin 1 (1040,560) -->
+        <polyline points="935,500 935,535 1018,535 1018,560 1040,560" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+        <!-- 2. XIAO D1 (1040,315) -> MCU-230 Pin 3 CTX (1040,635) -->
+        <polyline points="1040,315 1005,315 1005,635 1040,635" fill="none" stroke="#7c3aed" stroke-width="2.5"/>
+        <text x="998" y="485" fill="#7c3aed" font-size="10.5" font-weight="bold" transform="rotate(-90 998,485)">D1 -&gt; CTX (CAN TX)</text>
+        <!-- 3. XIAO D2 (1040,350) -> MCU-230 Pin 4 CRX (1040,670) -->
+        <polyline points="1040,350 986,350 986,670 1040,670" fill="none" stroke="#0284c7" stroke-width="2.5"/>
+        <text x="980" y="485" fill="#0284c7" font-size="10.5" font-weight="bold" transform="rotate(-90 980,485)">D2 &lt;- CRX (CAN RX)</text>
+        <!-- 4. Massa GND di XIAO (1040,260) e GND di MCU-230 (1040,595) sulla colonna C- (x=1024) fino alla dorsale C- (y=850) -->
+        <polyline points="1040,260 1024,260 1024,850" fill="none" stroke="#111827" stroke-width="2.6"/>
+        <line x1="1024" y1="595" x2="1040" y2="595" stroke="#111827" stroke-width="2.6"/>
+        <circle cx="1024" cy="595" r="4.5" fill="#111827"/>
+        <circle cx="1024" cy="850" r="4.5" fill="#111827"/>
+
+        <!-- ================================================================= -->
+        <!-- BOX 3 DOMINIO 2: B+C- BUCK + C_IN (su PCB) + XL7015 + C_OUT (su PCB) + D_BUCK -> XIAO 5V -->
+        <!-- ================================================================= -->
+        <!-- Connettore B+C- BUCK (2-Pin: C- e B+) -->
+        <rect x="855" y="730" width="88" height="90" rx="5" fill="#ffffff" stroke="#991b1b" stroke-width="2.2"/>
+        <text x="899" y="720" fill="#991b1b" font-size="12" font-weight="bold" text-anchor="middle">B+C- BUCK</text>
+        <text x="863" y="762" fill="#dc2626" font-size="11.5" font-weight="bold">B+ (54V)</text>
+        <text x="863" y="802" fill="#111827" font-size="11.5" font-weight="bold">C- (GND)</text>
+        <circle cx="943" cy="758" r="3.5" fill="#dc2626"/>
+        <circle cx="943" cy="798" r="3.5" fill="#111827"/>
+
+        <!-- Condensatore C_IN (33uF 100V) su piazzole PCB tra VIN+ e VIN- -->
+        <text x="974" y="718" fill="#b45309" font-size="9.5" font-weight="bold" text-anchor="middle">C_IN (33µF)</text>
+        <text x="974" y="729" fill="#92400e" font-size="8.5" text-anchor="middle">[su PCB]</text>
+        <line x1="974" y1="758" x2="974" y2="773" stroke="#dc2626" stroke-width="2"/>
+        <line x1="964" y1="773" x2="984" y2="773" stroke="#b45309" stroke-width="2.5"/>
+        <line x1="964" y1="780" x2="984" y2="780" stroke="#b45309" stroke-width="2.5"/>
+        <line x1="974" y1="780" x2="974" y2="798" stroke="#111827" stroke-width="2"/>
+        <circle cx="974" cy="758" r="3.5" fill="#dc2626"/>
+        <circle cx="974" cy="798" r="3.5" fill="#111827"/>
+
+        <!-- Modulo BUCK XL7015 -->
+        <rect x="1002" y="725" width="168" height="98" rx="6" fill="#f0fdfa" stroke="#0f766e" stroke-width="2.5"/>
+        <text x="1086" y="745" fill="#0f766e" font-size="12" font-weight="bold" text-anchor="middle">BUCK XL7015 (5.0V)</text>
+        <text x="1010" y="764" fill="#dc2626" font-size="10.5" font-weight="bold">VIN+</text>
+        <text x="1010" y="802" fill="#111827" font-size="10.5" font-weight="bold">VIN-</text>
+        <text x="1162" y="764" fill="#ea580c" font-size="10.5" font-weight="bold" text-anchor="end">VOUT+ (5V)</text>
+        <text x="1162" y="802" fill="#111827" font-size="10.5" font-weight="bold" text-anchor="end">VOUT- (C-)</text>
+        <text x="1086" y="782" fill="#0369a1" font-size="9" font-weight="bold" text-anchor="middle">W103 a SX | Cap su PCB</text>
+        <circle cx="1002" cy="758" r="3.5" fill="#dc2626"/>
+        <circle cx="1002" cy="798" r="3.5" fill="#111827"/>
+        <circle cx="1170" cy="758" r="3.5" fill="#ea580c"/>
+        <circle cx="1170" cy="798" r="3.5" fill="#111827"/>
+
+        <!-- Condensatore C_OUT (100uF 50V) su piazzole PCB tra VOUT+ e VOUT- -->
+        <text x="1200" y="718" fill="#b45309" font-size="9.5" font-weight="bold" text-anchor="middle">C_OUT (100µF)</text>
+        <text x="1200" y="729" fill="#92400e" font-size="8.5" text-anchor="middle">[su PCB]</text>
+        <line x1="1200" y1="758" x2="1200" y2="773" stroke="#ea580c" stroke-width="2"/>
+        <line x1="1190" y1="773" x2="1210" y2="773" stroke="#b45309" stroke-width="2.5"/>
+        <line x1="1190" y1="780" x2="1210" y2="780" stroke="#b45309" stroke-width="2.5"/>
+        <line x1="1200" y1="780" x2="1200" y2="798" stroke="#111827" stroke-width="2"/>
+        <circle cx="1200" cy="758" r="3.5" fill="#ea580c"/>
+        <circle cx="1200" cy="798" r="3.5" fill="#111827"/>
+
+        <!-- Fili B+ e C- verso C_IN e XL7015 -->
+        <line x1="943" y1="758" x2="1002" y2="758" stroke="#dc2626" stroke-width="3"/>
+        <line x1="943" y1="798" x2="1002" y2="798" stroke="#111827" stroke-width="2.6"/>
+        <line x1="958" y1="798" x2="958" y2="850" stroke="#111827" stroke-width="2.6"/>
+        <circle cx="958" cy="798" r="4" fill="#111827"/>
+        <circle cx="958" cy="850" r="4.5" fill="#111827"/>
+
+        <!-- VOUT- di XL7015 e C_OUT- scendono sulla dorsale comune C- (y=850) -->
+        <polyline points="1170,798 1212,798 1212,850" fill="none" stroke="#111827" stroke-width="2.6"/>
+        <circle cx="1212" cy="850" r="4.5" fill="#111827"/>
+
+        <!-- Diodo Schottky D_BUCK (SS14 / 1N5819) tra XL7015 VOUT+ (1170,758) e XIAO Pin 14 5V (1040,215) -->
+        <line x1="1170" y1="758" x2="1232" y2="758" stroke="#ea580c" stroke-width="2.8"/>
+        <rect x="1232" y="736" width="92" height="44" rx="5" fill="#fff7ed" stroke="#ea580c" stroke-width="2.2"/>
+        <!-- Simbolo Diodo Schottky -->
+        <polygon points="1260,748 1260,768 1282,758" fill="#ea580c" stroke="#9a3412" stroke-width="1.5"/>
+        <polyline points="1286,745 1282,745 1282,771 1278,771" fill="none" stroke="#9a3412" stroke-width="2.2"/>
+        <text x="1244" y="754" fill="#9a3412" font-size="9.5" font-weight="bold">A</text>
+        <text x="1302" y="754" fill="#9a3412" font-size="9.5" font-weight="bold">K</text>
+        <text x="1278" y="729" fill="#9a3412" font-size="11" font-weight="bold" text-anchor="middle">D_BUCK (SS14)</text>
+        <!-- Dal Catodo di D_BUCK sale lungo il bordo destro fino a XIAO 5V (1040,215) -->
+        <polyline points="1324,758 1352,758 1352,515 1032,515 1032,482 952,482 952,215 1040,215" fill="none" stroke="#ea580c" stroke-width="2.6"/>
+        <text x="1364" y="640" fill="#c2410c" font-size="11" font-weight="bold" transform="rotate(90 1364,640)">+5V (da D_BUCK a XIAO 5V)</text>
+
+        <!-- ================================================================= -->
+        <!-- DORSALE COMUNE MASSA C- (GND_C_MINUS) IN BASSO (y = 850)          -->
+        <!-- ================================================================= -->
+        <line x1="772" y1="850" x2="1240" y2="850" stroke="#111827" stroke-width="3.2"/>
+        <!-- Simbolo classico di Massa GND C- -->
+        <line x1="1024" y1="850" x2="1024" y2="866" stroke="#111827" stroke-width="2.8"/>
+        <line x1="1006" y1="866" x2="1042" y2="866" stroke="#111827" stroke-width="2.8"/>
+        <line x1="1012" y1="872" x2="1036" y2="872" stroke="#111827" stroke-width="2.4"/>
+        <line x1="1018" y1="878" x2="1030" y2="878" stroke="#111827" stroke-width="2"/>
+        <text x="1052" y="874" fill="#111827" font-size="12" font-weight="bold">DORSALE COMUNE MASSA C- (GND_C_MINUS: B+C- BUCK, C_IN-, XL7015, C_OUT-, U3-Pin2, R2, XIAO-GND, MCU-230-GND)</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PANNELLO 2: ANTEPRIMA INTERATTIVA PCB 65.0 x 56.0 mm (SORA 0.2)       -->
+  <!-- ===================================================================== -->
+  <div id="panel-pcb" class="panel">
+    <div class="svg-wrap pcb-dark">
+                  <svg viewBox="-120 -95 1040 870" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" font-family="monospace, sans-serif">
+        <defs>
+          <pattern id="grid10mm" width="120" height="120" patternUnits="userSpaceOnUse">
+            <path d="M 120 0 L 0 0 0 120" fill="none" stroke="#1e293b" stroke-width="1.2"/>
+            <path d="M 60 0 L 60 120 M 0 60 L 120 60" fill="none" stroke="#1e293b" stroke-width="0.6" stroke-dasharray="3,3"/>
+          </pattern>
+          <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+          </marker>
+          <marker id="arrowRed" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" />
+          </marker>
+        </defs>
+
+        <!-- Griglia 10mm / 5mm -->
+        <rect x="0" y="0" width="780" height="672" fill="url(#grid10mm)" />
+
+        <!-- Corpo PCB 65.0 x 56.0 mm (780 x 672 px) con smussi 3x3 mm -->
+        <polygon points="36,0 744,0 780,36 780,672 0,672 0,36"
+                 fill="#063e26" fill-opacity="0.92" stroke="#ef4444" stroke-width="3" />
+
+        <!-- Asse di Simmetria X=32.5mm e Asse Fori Y=32.5mm -->
+        <line x1="390" y1="-55" x2="390" y2="710" stroke="#4ade80" stroke-width="1.4" stroke-dasharray="8,5" />
+        <text x="390" y="-65" fill="#4ade80" font-size="13" font-weight="bold" text-anchor="middle">ASSE DI SIMMETRIA CENTRALE: X = 32.5 mm</text>
+        <line x1="0" y1="390" x2="825" y2="390" stroke="#f87171" stroke-width="1.2" stroke-dasharray="5,5" />
+
+        <!-- QUOTE ESTERNE -->
+        <line x1="0" y1="-32" x2="780" y2="-32" stroke="#38bdf8" stroke-width="1.8" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+        <text x="390" y="-40" fill="#38bdf8" font-size="14" font-weight="bold" text-anchor="middle">LARGHEZZA = 65.0 mm</text>
+        <line x1="-35" y1="0" x2="-35" y2="672" stroke="#38bdf8" stroke-width="1.8" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+        <text x="-48" y="336" fill="#38bdf8" font-size="14" font-weight="bold" text-anchor="middle" transform="rotate(-90 -48,336)">ALTEZZA SORA 0.2 = 56.0 mm</text>
+        <line x1="825" y1="0" x2="825" y2="390" stroke="#f87171" stroke-width="1.8" marker-start="url(#arrowRed)" marker-end="url(#arrowRed)" />
+        <text x="842" y="195" fill="#fca5a5" font-size="13" font-weight="bold" text-anchor="middle" transform="rotate(90 842,195)">Y = 32.5 mm dal bordo alto</text>
+
+        <!-- PISTE RAME REALI (Bottom Blu + Top Rosso, 1:1 da EasyEDA) -->
+        <g id="copper-bottom">
+          <polyline points="222.0,36.0 162.0,36.0 162.0,102.0" fill="none" stroke="#3b82f6" stroke-width="9.0" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+          <polyline points="162.0,102.0 162.0,162.0 126.0,162.0" fill="none" stroke="#3b82f6" stroke-width="7.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+          <polyline points="162.0,162.0 162.0,582.0" fill="none" stroke="#3b82f6" stroke-width="9.0" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+          <polyline points="162.0,582.0 126.0,582.0" fill="none" stroke="#3b82f6" stroke-width="7.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+          <polyline points="162.0,162.0 528.0,162.0 528.0,235.9 632.4,235.9 720.0,235.9" fill="none" stroke="#3b82f6" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+          <polyline points="612.0,410.4 612.0,434.4 530.4,434.4 486.0,434.4 486.0,414.0 463.4,414.0" fill="none" stroke="#3b82f6" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+          <polyline points="530.4,434.4 530.4,558.0 708.7,558.0 708.7,644.9" fill="none" stroke="#3b82f6" stroke-width="6.0" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+          <polyline points="678.2,644.9 678.2,594.0 492.0,594.0 492.0,498.0 463.4,498.0" fill="none" stroke="#3b82f6" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+          <polyline points="720.0,266.4 612.0,266.4 612.0,314.4" fill="none" stroke="#3b82f6" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+          <polyline points="720.0,266.4 760.8,266.4 760.8,662.4 678.2,662.4 678.2,644.9" fill="none" stroke="#3b82f6" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+          <polyline points="463.4,360.5 492.0,360.5 492.0,314.4 510.0,314.4" fill="none" stroke="#3b82f6" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+          <polyline points="612.0,362.4 647.8,362.4 647.8,462.0" fill="none" stroke="#3b82f6" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+          <polyline points="360.0,246.0 210.0,246.0 210.0,612.0 162.0,612.0 162.0,638.4" fill="none" stroke="#3b82f6" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+          <polyline points="420.0,246.0 420.0,276.0 230.4,276.0 230.4,621.6 192.5,621.6 192.5,638.4" fill="none" stroke="#3b82f6" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+          <polyline points="246.0,638.4 246.0,662.4 390.0,662.4 390.0,638.4" fill="none" stroke="#3b82f6" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+          <polyline points="492.0,638.4 492.0,614.4 417.6,614.4 417.6,444.5 372.0,444.5" fill="none" stroke="#3b82f6" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+          <polyline points="276.5,638.4 276.5,414.0 372.0,414.0" fill="none" stroke="#3b82f6" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+          <polyline points="307.0,638.4 307.0,614.4 291.6,614.4 291.6,498.0 372.0,498.0" fill="none" stroke="#3b82f6" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+          <polyline points="337.4,638.4 337.4,528.5 372.0,528.5" fill="none" stroke="#3b82f6" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+        </g>
+        <g id="copper-top">
+          <polyline points="294.0,36.0 312.0,54.0 312.0,102.0" fill="none" stroke="#ef4444" stroke-width="9.0" stroke-linecap="round" stroke-linejoin="round" opacity="0.60"/>
+          <polyline points="294.0,36.0 294.0,69.6 126.0,69.6 126.0,102.0" fill="none" stroke="#ef4444" stroke-width="7.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.60"/>
+          <polyline points="312.0,582.0 360.0,582.0" fill="none" stroke="#ef4444" stroke-width="8.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.60"/>
+          <polyline points="312.0,582.0 312.0,522.0 126.0,522.0" fill="none" stroke="#ef4444" stroke-width="8.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.60"/>
+          <polyline points="468.0,582.0 516.0,582.0 516.0,663.6 739.2,663.6 739.2,644.9" fill="none" stroke="#ef4444" stroke-width="7.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.60"/>
+          <polyline points="632.4,235.9 632.4,410.4 612.0,410.4" fill="none" stroke="#ef4444" stroke-width="6.0" stroke-linecap="round" stroke-linejoin="round" opacity="0.60"/>
+          <polyline points="720.0,235.9 632.4,235.9" fill="none" stroke="#ef4444" stroke-width="6.0" stroke-linecap="round" stroke-linejoin="round" opacity="0.60"/>
+          <polyline points="630.0,36.0 630.0,144.5 720.0,144.5" fill="none" stroke="#ef4444" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.60"/>
+          <polyline points="684.0,36.0 684.0,114.0 720.0,114.0" fill="none" stroke="#ef4444" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.60"/>
+          <polyline points="720.0,205.4 746.4,205.4 746.4,439.2 708.7,439.2 708.7,462.0" fill="none" stroke="#ef4444" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.60"/>
+          <polyline points="720.0,175.0 760.8,175.0 760.8,486.0 678.2,486.0 678.2,462.0" fill="none" stroke="#ef4444" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.60"/>
+          <polyline points="463.4,444.5 486.0,444.5 486.0,362.4 510.0,362.4" fill="none" stroke="#ef4444" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.60"/>
+          <polyline points="463.4,528.5 510.0,528.5 510.0,410.4" fill="none" stroke="#ef4444" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.60"/>
+          <polyline points="510.0,528.5 556.3,528.5 556.3,644.9" fill="none" stroke="#ef4444" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.60"/>
+          <polyline points="372.0,414.0 350.4,414.0 350.4,360.5 372.0,360.5" fill="none" stroke="#ef4444" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.60"/>
+          <polyline points="350.4,360.5 333.6,360.5 333.6,138.0 374.8,138.0" fill="none" stroke="#ef4444" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.60"/>
+          <polyline points="372.0,528.5 417.6,528.5 417.6,330.0 372.0,330.0" fill="none" stroke="#ef4444" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.60"/>
+          <polyline points="417.6,330.0 446.4,330.0 446.4,138.0 405.2,138.0" fill="none" stroke="#ef4444" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.60"/>
+          <polyline points="463.4,330.0 486.0,330.0 486.0,340.8 556.3,340.8 556.3,462.0" fill="none" stroke="#ef4444" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.60"/>
+        </g>
+
+        <!-- FORI VITI FISSAGGIO (7.5, 32.5) e (57.5, 32.5) -->
+        <circle cx="90" cy="390" r="40.8" fill="none" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="4,3" />
+        <circle cx="90" cy="390" r="21.6" fill="#09101d" stroke="#f87171" stroke-width="2.5" />
+        <text x="90" y="394" fill="#fca5a5" font-size="8.5" font-weight="bold" text-anchor="middle">SX</text>
+
+        <circle cx="690" cy="390" r="40.8" fill="none" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="4,3" />
+        <circle cx="690" cy="390" r="21.6" fill="#09101d" stroke="#f87171" stroke-width="2.5" />
+        <text x="690" y="394" fill="#fca5a5" font-size="8.5" font-weight="bold" text-anchor="middle">DX</text>
+
+        <!-- TITOLO SERIGRAFICO -->
+        <text x="380" y="28" fill="#facc15" font-size="10.5" font-weight="bold">BOOSTED - SORA 0.2</text>
+
+        <!-- 1. CONNETTORE [B+ C- BUCK] (X=18.5, 24.5; Y=3.0 -> 222, 294; 36) -->
+        <rect x="186" y="12" width="144" height="50" rx="5" fill="#083344" fill-opacity="0.85" stroke="#00e5ff" stroke-width="2.2" />
+        <circle cx="222" cy="36" r="13" fill="#cbd5e1" stroke="#dc2626" stroke-width="2" />
+        <rect x="281" y="23" width="26" height="26" fill="#cbd5e1" stroke="#dc2626" stroke-width="2" />
+        <text x="222" y="40" fill="#0f172a" font-size="10" font-weight="bold" text-anchor="middle">C-</text>
+        <text x="294" y="40" fill="#0f172a" font-size="10" font-weight="bold" text-anchor="middle">B+</text>
+        <text x="258" y="74" fill="#fde047" font-size="8.5" font-weight="bold" text-anchor="middle">C-(NERO)  B+ 50V(ROSSO)</text>
+
+        <!-- 2. CONNETTORE [ESC CAN 2-Pin] (X=52.5, 57.0; Y=3.0 -> 630, 684; 36) -->
+        <rect x="600" y="12" width="114" height="50" rx="5" fill="#083344" fill-opacity="0.85" stroke="#00e5ff" stroke-width="2.2" />
+        <rect x="619" y="25" width="22" height="22" fill="#cbd5e1" stroke="#dc2626" stroke-width="2" />
+        <circle cx="684" cy="36" r="11" fill="#cbd5e1" stroke="#dc2626" stroke-width="2" />
+        <text x="630" y="40" fill="#0f172a" font-size="9.5" font-weight="bold" text-anchor="middle">CH</text>
+        <text x="684" y="40" fill="#0f172a" font-size="9.5" font-weight="bold" text-anchor="middle">CL</text>
+        <text x="657" y="74" fill="#fde047" font-size="8.5" font-weight="bold" text-anchor="middle">CH(GIAL) CL(BIAN)</text>
+        <text x="545" y="46" fill="#f87171" font-size="9" font-weight="bold" text-anchor="middle">NO BLU!</text>
+
+        <!-- 3. C_IN (Fori a DX X=10.5mm -> 126px; Corpo sdraiato a SX X=1.5..9.5mm -> 18..114px) -->
+        <rect x="18" y="78" width="96" height="108" rx="6" fill="#1e293b" fill-opacity="0.90" stroke="#f59e0b" stroke-width="2" />
+        <rect x="116" y="92" width="20" height="20" fill="#cbd5e1" stroke="#dc2626" stroke-width="2" />
+        <circle cx="126" cy="162" r="10" fill="#cbd5e1" stroke="#dc2626" stroke-width="2" />
+        <text x="66" y="126" fill="#fbbf24" font-size="10" font-weight="bold" text-anchor="middle">C_IN 100V</text>
+        <text x="66" y="142" fill="#fde68a" font-size="8" font-weight="bold" text-anchor="middle">&lt;- SDRAIATO</text>
+        <text x="106" y="106" fill="#fca5a5" font-size="8" font-weight="bold" text-anchor="end">+</text>
+        <text x="106" y="166" fill="#cbd5e1" font-size="8" font-weight="bold" text-anchor="end">-</text>
+
+        <!-- 4. TASCA TRIMMER AZZURRO BAOTER 3296 SDRAIATO A SX (X=1.5..11.0, Y=17.5..27.0 -> 18..132, 210..324) -->
+        <rect x="18" y="210" width="114" height="114" rx="5" fill="#0284c7" fill-opacity="0.88" stroke="#38bdf8" stroke-width="2.2" />
+        <circle cx="40" cy="232" r="13" fill="#facc15" stroke="#b45309" stroke-width="2" />
+        <line x1="32" y1="232" x2="48" y2="232" stroke="#78350f" stroke-width="2.5" />
+        <text x="75" y="274" fill="#ffffff" font-size="10" font-weight="bold" text-anchor="middle">TRIM 3296</text>
+        <text x="75" y="290" fill="#e0f2fe" font-size="8" font-weight="bold" text-anchor="middle">BAOTER 9.5×9.5</text>
+        <text x="75" y="304" fill="#bae6fd" font-size="7.5" text-anchor="middle">&lt;- SDRAIATO</text>
+
+        <!-- 5. C_OUT (Fori a DX X=10.5mm -> 126px; Corpo sdraiato a SX X=1.5..9.5mm -> 18..114px) -->
+        <rect x="18" y="498" width="96" height="108" rx="6" fill="#1e293b" fill-opacity="0.90" stroke="#f59e0b" stroke-width="2" />
+        <rect x="116" y="512" width="20" height="20" fill="#cbd5e1" stroke="#dc2626" stroke-width="2" />
+        <circle cx="126" cy="582" r="10" fill="#cbd5e1" stroke="#dc2626" stroke-width="2" />
+        <text x="66" y="546" fill="#fbbf24" font-size="10" font-weight="bold" text-anchor="middle">C_OUT 50V</text>
+        <text x="66" y="562" fill="#fde68a" font-size="8" font-weight="bold" text-anchor="middle">&lt;- SDRAIATO</text>
+        <text x="106" y="526" fill="#4ade80" font-size="8" font-weight="bold" text-anchor="end">+</text>
+        <text x="106" y="586" fill="#cbd5e1" font-size="8" font-weight="bold" text-anchor="end">-</text>
+
+        <!-- 6. MODULO BUCK XL7015 REALE 40.0 x 12.5 mm (X=12.2..27.5, Y=7..50 -> 146..330, 84..600) -->
+        <rect x="146" y="84" width="184" height="516" rx="6" fill="#0f2942" fill-opacity="0.84" stroke="#38bdf8" stroke-width="2.5" />
+        <rect x="186" y="276" width="102" height="96" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="1.6" />
+        <text x="237" y="328" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="middle">XL7015E1</text>
+        <rect x="186" y="396" width="102" height="108" rx="6" fill="#1e293b" stroke="#94a3b8" stroke-width="1.8" />
+        <text x="237" y="454" fill="#f8fafc" font-size="12" font-weight="bold" text-anchor="middle">IND 470</text>
+        <circle cx="162" cy="102" r="11" fill="#cbd5e1" stroke="#ef4444" stroke-width="2.2" />
+        <text x="172" y="130" fill="#cbd5e1" font-size="9" font-weight="bold" text-anchor="middle">VIN-</text>
+        <rect x="301" y="91" width="22" height="22" fill="#cbd5e1" stroke="#ef4444" stroke-width="2.2" />
+        <text x="296" y="130" fill="#fca5a5" font-size="9" font-weight="bold" text-anchor="middle">VIN+50V</text>
+        <circle cx="162" cy="582" r="11" fill="#cbd5e1" stroke="#ef4444" stroke-width="2.2" />
+        <text x="172" y="562" fill="#cbd5e1" font-size="9" font-weight="bold" text-anchor="middle">VOUT-</text>
+        <rect x="301" y="571" width="22" height="22" fill="#cbd5e1" stroke="#ef4444" stroke-width="2.2" />
+        <text x="296" y="562" fill="#4ade80" font-size="9" font-weight="bold" text-anchor="middle">VOUT+5V</text>
+
+        <!-- 7. ELEMENTI CENTRALI FISSI: LED1 (32.5, 11.5) & SW1 (32.5, 20.5) -->
+        <circle cx="390" cy="138" r="28.8" fill="#14532d" fill-opacity="0.85" stroke="#4ade80" stroke-width="2.4" />
+        <rect x="366" y="129" width="18" height="18" fill="#cbd5e1" stroke="#dc2626" stroke-width="2" />
+        <circle cx="405" cy="138" r="9" fill="#cbd5e1" stroke="#dc2626" stroke-width="2" />
+        <text x="390" y="102" fill="#4ade80" font-size="10.5" font-weight="bold" text-anchor="middle">LED1 (32.5, 11.5)</text>
+
+        <rect x="342" y="198" width="96" height="96" rx="6" fill="#1e293b" fill-opacity="0.90" stroke="#22c55e" stroke-width="2.5" />
+        <circle cx="390" cy="246" r="26" fill="#0f172a" stroke="#4ade80" stroke-width="2" />
+        <rect x="350" y="236" width="20" height="20" fill="#cbd5e1" stroke="#dc2626" stroke-width="2" />
+        <circle cx="420" cy="246" r="10" fill="#cbd5e1" stroke="#dc2626" stroke-width="2" />
+        <text x="390" y="190" fill="#4ade80" font-size="10.5" font-weight="bold" text-anchor="middle">SW1 (32.5, 20.5)</text>
+
+        <!-- 8. BARRIERA OTTICA: 3x PC817 (U2, U3, U1) - NUMERAZIONE RIGOROSA ANTIORARIA! -->
+        <rect x="398" y="312" width="38" height="234" rx="4" fill="#09101d" fill-opacity="0.5" stroke="#a855f7" stroke-width="1.6" stroke-dasharray="5,3" />
+        <!-- U2 (180 deg: 1=BR, 2=TR, 3=TL, 4=BL) -->
+        <rect x="382" y="316" width="72" height="60" rx="4" fill="#1e1b4b" fill-opacity="0.92" stroke="#facc15" stroke-width="2" />
+        <circle cx="445" cy="366" r="4.5" fill="#ef4444" />
+        <rect x="454" y="351" width="18" height="18" fill="#cbd5e1" stroke="#ef4444" stroke-width="2" />
+        <circle cx="463" cy="330" r="9" fill="#cbd5e1" stroke="#ef4444" stroke-width="2" />
+        <circle cx="372" cy="330" r="9" fill="#cbd5e1" stroke="#ef4444" stroke-width="2" />
+        <circle cx="372" cy="360" r="9" fill="#cbd5e1" stroke="#ef4444" stroke-width="2" />
+        <text x="463" y="364" fill="#0f172a" font-size="8.5" font-weight="bold" text-anchor="middle">1</text>
+        <text x="463" y="333" fill="#0f172a" font-size="8.5" font-weight="bold" text-anchor="middle">2</text>
+        <text x="372" y="333" fill="#0f172a" font-size="8.5" font-weight="bold" text-anchor="middle">3</text>
+        <text x="372" y="363" fill="#0f172a" font-size="8.5" font-weight="bold" text-anchor="middle">4</text>
+        <text x="418" y="350" fill="#fde047" font-size="10.5" font-weight="bold" text-anchor="middle">U2</text>
+
+        <!-- U3 (180 deg: 1=BR, 2=TR, 3=TL, 4=BL) -->
+        <rect x="382" y="400" width="72" height="60" rx="4" fill="#3b0764" fill-opacity="0.92" stroke="#facc15" stroke-width="2" />
+        <circle cx="445" cy="450" r="4.5" fill="#ef4444" />
+        <rect x="454" y="435" width="18" height="18" fill="#cbd5e1" stroke="#ef4444" stroke-width="2" />
+        <circle cx="463" cy="414" r="9" fill="#cbd5e1" stroke="#ef4444" stroke-width="2" />
+        <circle cx="372" cy="414" r="9" fill="#cbd5e1" stroke="#ef4444" stroke-width="2" />
+        <circle cx="372" cy="444" r="9" fill="#cbd5e1" stroke="#ef4444" stroke-width="2" />
+        <text x="463" y="448" fill="#0f172a" font-size="8.5" font-weight="bold" text-anchor="middle">1</text>
+        <text x="463" y="417" fill="#0f172a" font-size="8.5" font-weight="bold" text-anchor="middle">2</text>
+        <text x="372" y="417" fill="#0f172a" font-size="8.5" font-weight="bold" text-anchor="middle">3</text>
+        <text x="372" y="447" fill="#0f172a" font-size="8.5" font-weight="bold" text-anchor="middle">4</text>
+        <text x="418" y="434" fill="#fde047" font-size="10.5" font-weight="bold" text-anchor="middle">U3</text>
+
+        <!-- U1 (0 deg: 1=TL, 2=BL, 3=BR, 4=TR) -->
+        <rect x="382" y="484" width="72" height="60" rx="4" fill="#1e1b4b" fill-opacity="0.92" stroke="#facc15" stroke-width="2" />
+        <circle cx="390" cy="493" r="4.5" fill="#ef4444" />
+        <rect x="363" y="489" width="18" height="18" fill="#cbd5e1" stroke="#ef4444" stroke-width="2" />
+        <circle cx="372" cy="528" r="9" fill="#cbd5e1" stroke="#ef4444" stroke-width="2" />
+        <circle cx="463" cy="528" r="9" fill="#cbd5e1" stroke="#ef4444" stroke-width="2" />
+        <circle cx="463" cy="498" r="9" fill="#cbd5e1" stroke="#ef4444" stroke-width="2" />
+        <text x="372" y="502" fill="#0f172a" font-size="8.5" font-weight="bold" text-anchor="middle">1</text>
+        <text x="372" y="531" fill="#0f172a" font-size="8.5" font-weight="bold" text-anchor="middle">2</text>
+        <text x="463" y="531" fill="#0f172a" font-size="8.5" font-weight="bold" text-anchor="middle">3</text>
+        <text x="463" y="501" fill="#0f172a" font-size="8.5" font-weight="bold" text-anchor="middle">4</text>
+        <text x="418" y="518" fill="#fde047" font-size="10.5" font-weight="bold" text-anchor="middle">U1</text>
+
+        <!-- 9. RESISTENZE R3, R5, R2 (Passo 8.5mm -> 102px, X=42.5..51.0 -> 510..612) -->
+        <rect x="528" y="302" width="66" height="24" rx="3" fill="#7f1d1d" stroke="#facc15" stroke-width="1.6" />
+        <rect x="501" y="305" width="18" height="18" fill="#cbd5e1" stroke="#dc2626" stroke-width="2" />
+        <circle cx="612" cy="314" r="9" fill="#cbd5e1" stroke="#dc2626" stroke-width="2" />
+        <text x="561" y="297" fill="#fde047" font-size="9" font-weight="bold" text-anchor="middle">R3 (470R)</text>
+
+        <rect x="528" y="350" width="66" height="24" rx="3" fill="#581c87" stroke="#facc15" stroke-width="1.6" />
+        <rect x="501" y="353" width="18" height="18" fill="#cbd5e1" stroke="#dc2626" stroke-width="2" />
+        <circle cx="612" cy="362" r="9" fill="#cbd5e1" stroke="#dc2626" stroke-width="2" />
+        <text x="561" y="345" fill="#e879f9" font-size="9" font-weight="bold" text-anchor="middle">R5 (470R D3)</text>
+
+        <rect x="528" y="398" width="66" height="24" rx="3" fill="#7f1d1d" stroke="#facc15" stroke-width="1.6" />
+        <rect x="501" y="401" width="18" height="18" fill="#cbd5e1" stroke="#dc2626" stroke-width="2" />
+        <circle cx="612" cy="410" r="9" fill="#cbd5e1" stroke="#dc2626" stroke-width="2" />
+        <text x="561" y="393" fill="#fde047" font-size="9" font-weight="bold" text-anchor="middle">R2 (2.2k)</text>
+
+        <!-- D_BUCK (SS14 Passo 9.0mm, X=30..39 -> 360..468, Y=48.5 -> 582) -->
+        <rect x="382" y="566" width="72" height="32" rx="4" fill="#1e293b" stroke="#facc15" stroke-width="2" />
+        <rect x="440" y="568" width="6" height="28" fill="#f8fafc" />
+        <circle cx="360" cy="582" r="10" fill="#cbd5e1" stroke="#dc2626" stroke-width="2" />
+        <rect x="458" y="572" width="20" height="20" fill="#cbd5e1" stroke="#dc2626" stroke-width="2" />
+        <text x="414" y="560" fill="#fde047" font-size="9" font-weight="bold" text-anchor="middle">D_BUCK SS14 (9mm)</text>
+
+        <!-- R4 (20k Passo 8.5mm, X=32.5..41.0 -> 390..492, Y=53.2 -> 638.4) -->
+        <rect x="408" y="626" width="66" height="24" rx="3" fill="#7f1d1d" stroke="#facc15" stroke-width="1.6" />
+        <rect x="381" y="629" width="18" height="18" fill="#cbd5e1" stroke="#dc2626" stroke-width="2" />
+        <circle cx="492" cy="638" r="9" fill="#cbd5e1" stroke="#dc2626" stroke-width="2" />
+        <text x="441" y="620" fill="#fde047" font-size="9" font-weight="bold" text-anchor="middle">R4 (20k)</text>
+
+        <!-- 10. CONNETTORI INFERIORI: BMS SW & BMS UART (Y=53.2 -> 638.4) -->
+        <rect x="142" y="617" width="72" height="43" rx="5" fill="#083344" fill-opacity="0.88" stroke="#00e5ff" stroke-width="2" />
+        <rect x="153" y="629" width="18" height="18" fill="#cbd5e1" stroke="#dc2626" stroke-width="2" />
+        <circle cx="192" cy="638" r="9" fill="#cbd5e1" stroke="#dc2626" stroke-width="2" />
+        <text x="178" y="612" fill="#00e5ff" font-size="9" font-weight="bold" text-anchor="middle">BMS SW</text>
+
+        <rect x="226" y="617" width="132" height="43" rx="5" fill="#083344" fill-opacity="0.88" stroke="#00e5ff" stroke-width="2" />
+        <rect x="237" y="629" width="18" height="18" fill="#cbd5e1" stroke="#dc2626" stroke-width="2" />
+        <circle cx="276" cy="638" r="9" fill="#cbd5e1" stroke="#dc2626" stroke-width="2" />
+        <circle cx="307" cy="638" r="9" fill="#cbd5e1" stroke="#dc2626" stroke-width="2" />
+        <circle cx="337" cy="638" r="9" fill="#cbd5e1" stroke="#dc2626" stroke-width="2" />
+        <text x="246" y="642" fill="#0f172a" font-size="8" font-weight="bold" text-anchor="middle">V+</text>
+        <text x="276" y="642" fill="#0f172a" font-size="8" font-weight="bold" text-anchor="middle">RX</text>
+        <text x="307" y="642" fill="#0f172a" font-size="8" font-weight="bold" text-anchor="middle">TX</text>
+        <text x="337" y="642" fill="#0f172a" font-size="8" font-weight="bold" text-anchor="middle">B-</text>
+        <text x="292" y="612" fill="#fde047" font-size="8.5" font-weight="bold" text-anchor="middle">1:V+ 2:RX 3:TX 4:B-</text>
+
+        <!-- 11. MODULO MCU-230 A FACCIA IN SU! (Body X=46..62 -> 552..744; 6 Pin a DESTRA X=60 -> 720) -->
+        <rect x="552" y="96" width="192" height="190" rx="6" fill="#0c4a6e" fill-opacity="0.88" stroke="#38bdf8" stroke-width="2.2" />
+        <rect x="580" y="158" width="48" height="62" rx="3" fill="#0f172a" stroke="#94a3b8" stroke-width="1.6" />
+        <text x="604" y="193" fill="#e2e8f0" font-size="9.5" font-weight="bold" text-anchor="middle">VP230</text>
+        <text x="604" y="138" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="middle">MCU-230</text>
+        <text x="604" y="246" fill="#4ade80" font-size="8.5" font-weight="bold" text-anchor="middle">(FACCIA IN SU)</text>
+        <!-- 6 Pin inline a DESTRA X=60.0 -> 720 -->
+        <circle cx="720" cy="114" r="8.5" fill="#cbd5e1" stroke="#ef4444" stroke-width="2" />
+        <text x="704" y="118" fill="#ffffff" font-size="9.5" font-weight="bold" text-anchor="end">CANL</text>
+        <circle cx="720" cy="144" r="8.5" fill="#cbd5e1" stroke="#ef4444" stroke-width="2" />
+        <text x="704" y="148" fill="#ffffff" font-size="9.5" font-weight="bold" text-anchor="end">CANH</text>
+        <circle cx="720" cy="175" r="8.5" fill="#cbd5e1" stroke="#ef4444" stroke-width="2" />
+        <text x="704" y="179" fill="#c084fc" font-size="9.5" font-weight="bold" text-anchor="end">CRX</text>
+        <circle cx="720" cy="205" r="8.5" fill="#cbd5e1" stroke="#ef4444" stroke-width="2" />
+        <text x="704" y="209" fill="#c084fc" font-size="9.5" font-weight="bold" text-anchor="end">CTX</text>
+        <circle cx="720" cy="236" r="8.5" fill="#cbd5e1" stroke="#ef4444" stroke-width="2" />
+        <text x="704" y="240" fill="#cbd5e1" font-size="9.5" font-weight="bold" text-anchor="end">GND</text>
+        <rect x="711.5" y="257.5" width="17" height="17" fill="#cbd5e1" stroke="#ef4444" stroke-width="2" />
+        <text x="704" y="270" fill="#fca5a5" font-size="9.5" font-weight="bold" text-anchor="end">3V3</text>
+
+        <!-- 12. SEEED STUDIO XIAO ESP32-S3 IN PROPORZIONE 1:1 REALE (21.0 x 17.8 mm -> 252 x 213.6 px) -->
+        <rect x="522" y="446.4" width="252" height="213.6" rx="6" fill="#0f172a" fill-opacity="0.90" stroke="#38bdf8" stroke-width="2.5" />
+        <rect x="742" y="499" width="44" height="108" rx="4" fill="#475569" stroke="#facc15" stroke-width="2.2" />
+        <text x="764" y="553" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle" transform="rotate(90 764,553)">USB-C DX</text>
+        <text x="632" y="544" fill="#38bdf8" font-size="14" font-weight="bold" text-anchor="middle">SEEED XIAO</text>
+        <text x="632" y="564" fill="#38bdf8" font-size="14" font-weight="bold" text-anchor="middle">ESP32-S3</text>
+        <text x="632" y="582" fill="#4ade80" font-size="9.5" font-weight="bold" text-anchor="middle">(21.0 × 17.8 mm Reale)</text>
+
+        <g fill="#ef4444" stroke="#facc15" stroke-width="1">
+          <rect x="731" y="451" width="16.8" height="21.6" />
+          <rect x="700" y="451" width="16.8" height="21.6" />
+          <rect x="670" y="451" width="16.8" height="21.6" />
+          <rect x="639" y="451" width="16.8" height="21.6" />
+          <rect x="609" y="451" width="16.8" height="21.6" />
+          <rect x="578" y="451" width="16.8" height="21.6" />
+          <rect x="548" y="451" width="16.8" height="21.6" />
+        </g>
+        <text x="739" y="486" fill="#94a3b8" font-size="9" text-anchor="middle">D0</text>
+        <text x="709" y="486" fill="#c084fc" font-size="9" font-weight="bold" text-anchor="middle">D1</text>
+        <text x="678" y="486" fill="#c084fc" font-size="9" font-weight="bold" text-anchor="middle">D2</text>
+        <text x="648" y="486" fill="#e879f9" font-size="9" font-weight="bold" text-anchor="middle">D3</text>
+        <text x="617" y="486" fill="#94a3b8" font-size="9" text-anchor="middle">D4</text>
+        <text x="587" y="486" fill="#94a3b8" font-size="9" text-anchor="middle">D5</text>
+        <text x="556" y="486" fill="#60a5fa" font-size="9" font-weight="bold" text-anchor="middle">D6</text>
+
+        <g fill="#ef4444" stroke="#facc15" stroke-width="1">
+          <rect x="731" y="634" width="16.8" height="21.6" />
+          <rect x="700" y="634" width="16.8" height="21.6" />
+          <rect x="670" y="634" width="16.8" height="21.6" />
+          <rect x="639" y="634" width="16.8" height="21.6" />
+          <rect x="609" y="634" width="16.8" height="21.6" />
+          <rect x="578" y="634" width="16.8" height="21.6" />
+          <rect x="548" y="634" width="16.8" height="21.6" />
+        </g>
+        <text x="739" y="628" fill="#fca5a5" font-size="9" font-weight="bold" text-anchor="middle">5V</text>
+        <text x="709" y="628" fill="#cbd5e1" font-size="9" font-weight="bold" text-anchor="middle">GND</text>
+        <text x="678" y="628" fill="#fca5a5" font-size="9" font-weight="bold" text-anchor="middle">3V3</text>
+        <text x="648" y="628" fill="#94a3b8" font-size="9" text-anchor="middle">D10</text>
+        <text x="617" y="628" fill="#94a3b8" font-size="9" text-anchor="middle">D9</text>
+        <text x="587" y="628" fill="#94a3b8" font-size="9" text-anchor="middle">D8</text>
+        <text x="556" y="628" fill="#4ade80" font-size="9" font-weight="bold" text-anchor="middle">D7</text>
+      </svg>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-box">
+        <h3>✨ 1. Novità Fondamentali Edizione SORA 0.2 (Post Validazione Prototipo)</h3>
+        <ul>
+          <li><strong>Modulo Buck XL7015 Reale ($40.0 \times 12.5\text{ mm}$):</strong> Rettangolo delle piazzole aggiornato al millimetro con pinout reale verificato sul componente fisico:
+            <ul>
+              <li>In alto a SX: <code>VIN- (GND / C-)</code></li>
+              <li>In alto a DX: <code>VIN+ (+50V da B+)</code></li>
+              <li>In basso a SX: <code>VOUT- (GND / C-)</code></li>
+              <li>In basso a DX: <code>VOUT+ (+5V BUCK)</code></li>
+            </ul>
+          </li>
+          <li><strong>Foro di fissaggio SX ($X=7.5, Y=32.5\text{ mm}$):</strong> Clearance di ben $5.5\text{ mm}$ rispetto al modulo XL7015.</li>
+        </ul>
+      </div>
+      <div class="info-box">
+        <h3>🔧 2. Passi Allargati per Resistenze e Diodo Schottky</h3>
+        <ul>
+          <li><strong>D_BUCK (SS14 / 1N5819):</strong> Passo allargato a <strong>$9.0\text{ mm}$</strong> per piegare i reofori piatti a $90^\circ$ senza sforzi meccanici. Barra argento del Catodo ben visibile sul silk.</li>
+          <li><strong>Resistenze R2, R3, R4, R5 (1/4W):</strong> Passo allargato ad almeno <strong>$8.5\text{ mm}$</strong> con fori da $\varnothing 1.0\text{ mm}$ e pad da $2.0\text{ mm}$.</li>
+          <li><strong>Valori serigrafati sul rame:</strong> <code>R2 (2.2k)</code>, <code>R3 (470R)</code>, <code>R4 (20k)</code>, <code>R5 (470R)</code>.</li>
+        </ul>
+      </div>
+      <div class="info-box">
+        <h3>🔌 3. Serigrafia Parlante Infallibile su Tutti i Pin</h3>
+        <ul>
+          <li><strong>ESC CAN:</strong> Serigrafia <code>CH (GIALLO)</code> e <code>CL (BIANCO)</code> con avviso chiaro <code>BLU: NON COLLEGARE!</code></li>
+          <li><strong>B+ C- BUCK:</strong> Serigrafia <code>+50V (ROSSO)</code> e <code>C- GND (NERO)</code>.</li>
+          <li><strong>BMS UART:</strong> Piedinatura completa stampata <code>1:V+  2:RX  3:TX  4:B-</code>.</li>
+          <li><strong>Optoisolatori U1, U2, U3:</strong> Pallino rosso evidente <code>• Pin 1</code> accanto all'Anodo.</li>
+          <li><strong>XIAO ESP32-S3:</strong> Tutti i pin logici etichettati e freccia <code>--&gt; USB-C PORT</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function showTab(which) {
+      document.getElementById('panel-sch').classList.toggle('active', which === 'sch');
+      document.getElementById('panel-pcb').classList.toggle('active', which === 'pcb');
+      const btns = document.querySelectorAll('.tab-btn');
+      btns[0].classList.toggle('active', which === 'sch');
+      btns[1].classList.toggle('active', which === 'pcb');
+    }
+  </script>
+</body>
+</html>
