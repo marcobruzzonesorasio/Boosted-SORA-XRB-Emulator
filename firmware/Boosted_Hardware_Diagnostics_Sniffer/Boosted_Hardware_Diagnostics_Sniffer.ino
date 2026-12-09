@@ -30,12 +30,18 @@
  *         * Anodo (Pin 1)     <-- XIAO 3V3 tramite R_limit = 470 Ohm
  *         * Catodo (Pin 2)    <-- XIAO D6 (GPIO43) (pilotaggio attivo LOW)
  *         * Emettitore (Pin 3)--> BMS_GND (B-)
- *         * Collettore (Pin 4)--> BMS_RX con R_pullup (480 Ohm o 2.2k) a Vbatt e LED verde a B- (clamp ~2.1V)
- * 
+ *         * Collettore (Pin 4)--> BMS_RX (pull-up da BMS V+ via R4 = 20 kOhm tramite U3, clamp LED1 verde ~2.1V)
+ *     - U3 (Interruttore ottico pull-up + LED1 di stato):
+ *         * Anodo (Pin 1)     <-- XIAO D3 (GPIO4) tramite R5 = 470 Ohm
+ *         * Catodo (Pin 2)    --> XIAO GND (C-)
+ *         * Collettore (Pin 4)<-- BMS V+ tramite R4 = 20 kOhm
+ *         * Emettitore (Pin 3)--> Nodo BMS_RX + Anodo LED1 verde (verso B-)
+ *
  *   COMANDI DISPONIBILI NEL MONITOR SERIALE (115200 baud):
- *     't' = AUTOTEST COMPLETO HARDWARE (Livelli a riposo, loopback, oscilloscopio tempi ns, TWAI 250k)
- *     'b' = TEST TELEMETRIA BMS (Interrogazione seriale 9600 baud via PC817, lettura 43 byte e MOSFET)
- *     'u' = TEST STATICO U2 (Accende il LED di U2 per 6 secondi per consentire la misura col multimetro)
+ *     't' = AUTOTEST CAN (Livelli a riposo, loopback, misura tempi ns, TWAI 250 kbps)
+ *     'b' = TEST TELEMETRIA BMS (Interrogazione seriale 9600 baud via PC817, lettura risposta JBD)
+ *     'u' = TEST STATICO U2 (Accende il LED di U2 per 6 secondi per misura col multimetro)
+ *     'l' = TEST U3 / LED1 (Lampeggia D3 a 1 Hz per 6 secondi per verifica visiva LED1)
  *     'p' = ATTIVA/DISATTIVA PROBE DI RISVEGLIO (Invia frame di wake-up verso l'ESC)
  *     'r' = RESET / RECOVERY TWAI (Riavvia e ripulisce il driver CAN dell'ESP32-S3)
  * ====================================================================================================
