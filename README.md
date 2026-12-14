@@ -30,9 +30,10 @@ Everything that is working on the bench today is largely thanks to his help and 
    - Designed a compact `65 × 56 mm` carrier board to fit inside the original XR housing (after trimming the internal plastic ribs on the lid).
    - Uses **3× `PC817` optocouplers** so the JBD UART side (`B-`) and the ESP32-S3 / CAN side (`C-`) never share ground:
      - `U1` / `U2`: isolated 9600-baud UART TX/RX to the JBD BMS.
-     - `U3`: enables the `BMS_RX` pull-up (through a 20 kΩ resistor and the stock green LED as a ~2.1 V clamp) only when the board is powered, avoiding standby drain when off. When charging with the switch off, `D3` blinks the green LED at 1 Hz (synchronized with the BMS UART poll) until `SoC ≥ 99%`.
+     - `U3`: driven fixed `HIGH` from `D3 (GPIO4)` while the MCU is powered to enable the `BMS_RX` pull-up (through a 20 kΩ resistor clamped to ~3.3 V with a Zener diode on the `B-` side) and avoid standby drain when off.
+     - Status `LED1`: moved off the `BMS_RX` node onto `D4 (GPIO5)` (on the `C-` side, via a 220–330 Ω resistor) so the JBD's internal `BMS_RX` pull-up cannot cause faint ghost glow when the board is off. It stays off until the ESC registers, turns solid green when registered, blinks slowly during charging (`< 100%`), blinks faster at `100%` while cell delta is still above 20 mV, and returns solid green once balanced.
 3. **Bench Testing on Mini X (`ESC v2.3.3`)**:
-   - After updating the emulator sketch (`v6.0`) using David Wang's CAN trace, the ESC recognizes the pack in the BlastOff app as **`Extended Range` (`v.2.5.1.0`)**, pairs with the remote, updates the battery percentage and remote LEDs from the JBD BMS, and spins both wheels continuously on the bench without cutouts or CAN bus errors.
+   - After updating the emulator sketch (`v0.6.4`) using David Wang's CAN trace, the ESC recognizes the pack in the BlastOff app as **`Extended Range` (`v.2.5.1.0`)**, pairs with the remote, updates the battery percentage and remote LEDs from the JBD BMS, reads real per-cell voltages (`0x04`) and NTC temperatures, and spins both wheels continuously on the bench without cutouts or CAN bus errors.
    - **Next step**: closing the enclosure and starting cautious, gradual real-world road tests.
 
 ---
@@ -41,7 +42,7 @@ Everything that is working on the bench today is largely thanks to his help and 
 
 ### BlastOff BLE Status — Before vs. After David Wang's Trace
 
-| Earlier attempt (`v5.0` — cutout after ~0.5 s) | Current bench test (`v6.0`) |
+| Earlier attempt (`v5.0` — cutout after ~0.5 s) | Current bench test (`v0.6.x`) |
 | :---: | :---: |
 | <img src="docs/images/blastoff_esc_status.png" alt="Earlier BlastOff screenshot showing Standard Range" width="260"/> | <img src="docs/images/blastoff_xrb_v251_working.png" alt="Current BlastOff screenshot showing Extended Range v2.5.1.0" width="260"/> |
 
@@ -55,8 +56,8 @@ Everything that is working on the bench today is largely thanks to his help and 
 Everything created during the build is shared here under the MIT license in case it is useful to others working on Boosted boards:
 
 ### Firmware (`firmware/`)
-- [`firmware/Boosted_XRB_Battery_Emulator/Boosted_XRB_Battery_Emulator.ino`](firmware/Boosted_XRB_Battery_Emulator/Boosted_XRB_Battery_Emulator.ino) — Main ESP32-S3 emulator sketch (`v6.0`): reads telemetry (voltage, current, SoC, MOSFET state, NTC temperatures) from the JBD BMS and broadcasts the XRB `v2.5.1` CAN frames at 250 kbps. Includes serial command `'k'` for virtual 5-click remote pairing and `'s'` for status output.
-- [`firmware/Boosted_Hardware_Diagnostics_Sniffer/Boosted_Hardware_Diagnostics_Sniffer.ino`](firmware/Boosted_Hardware_Diagnostics_Sniffer/Boosted_Hardware_Diagnostics_Sniffer.ino) — Bench test sketch to verify soldering and component orientation on the `SORA 0.2` PCB over 5 V USB before connecting the battery or ESC (`'t'` CAN transceiver test, `'b'` isolated BMS UART test, `'u'` static U2 test, `'l'` U3/LED1 blink test).
+- [`firmware/Boosted_XRB_Battery_Emulator/Boosted_XRB_Battery_Emulator.ino`](firmware/Boosted_XRB_Battery_Emulator/Boosted_XRB_Battery_Emulator.ino) — Main ESP32-S3 emulator sketch (`v0.6.4`): reads telemetry (voltage, current, SoC, MOSFET state, NTC temperatures, and real 13S cell voltages via JBD cmd `0x04`) and broadcasts the XRB `v2.5.1` CAN frames at 250 kbps. Includes serial command `'k'` for virtual 5-click remote pairing, `'s'` for status output, and status LED handling on `D4`.
+- [`firmware/Boosted_Hardware_Diagnostics_Sniffer/Boosted_Hardware_Diagnostics_Sniffer.ino`](firmware/Boosted_Hardware_Diagnostics_Sniffer/Boosted_Hardware_Diagnostics_Sniffer.ino) — Bench test sketch (`v0.6.4`) to verify soldering and component orientation on the `SORA 0.2` PCB over 5 V USB before connecting the battery or ESC (`'t'` CAN transceiver test, `'b'` isolated BMS UART test, `'u'` static U2 test, `'l'` U3 toggle test on `D3`, and `'0'..'5'` LED1 pattern tests on `D4`).
 
 ### Hardware & Documentation (`hardware/`, `docs/`)
 - [`hardware/EasyEDA/BOOSTED_SORA_0.2_PCB_65x56mm_EasyEDA.json`](hardware/EasyEDA/BOOSTED_SORA_0.2_PCB_65x56mm_EasyEDA.json) — EasyEDA Standard PCB layout (`65 × 56 mm`).

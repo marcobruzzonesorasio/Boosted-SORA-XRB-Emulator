@@ -30,20 +30,26 @@
  *         * Anodo (Pin 1)     <-- XIAO 3V3 tramite R_limit = 470 Ohm
  *         * Catodo (Pin 2)    <-- XIAO D6 (GPIO43) (pilotaggio attivo LOW)
  *         * Emettitore (Pin 3)--> BMS_GND (B-)
- *         * Collettore (Pin 4)--> BMS_RX (pull-up da BMS V+ via R4 = 20 kOhm tramite U3, clamp LED1 verde ~2.1V)
- *     - U3 (Interruttore ottico pull-up + LED1 di stato):
- *         * Anodo (Pin 1)     <-- XIAO D3 (GPIO4) tramite R5 = 470 Ohm
+ *         * Collettore (Pin 4)--> BMS_RX (pull-up da BMS V+ via R4 = 20 kOhm tramite U3, clamp Zener 3.3V verso B-)
+ *     - U3 (Interruttore ottico pull-up BMS):
+ *         * Anodo (Pin 1)     <-- XIAO D3 (GPIO4) tramite R5 = 470 Ohm (fisso HIGH a logica accesa)
  *         * Catodo (Pin 2)    --> XIAO GND (C-)
  *         * Collettore (Pin 4)<-- BMS V+ tramite R4 = 20 kOhm
- *         * Emettitore (Pin 3)--> Nodo BMS_RX + Anodo LED1 verde (verso B-)
+ *         * Emettitore (Pin 3)--> Nodo BMS_RX + Catodo Zener 3.3V (Anodo Zener verso B-)
+ *     - LED1 (LED verde di stato, lato C-):
+ *         * Anodo             <-- XIAO D4 (GPIO5) tramite R 220-330 Ohm
+ *         * Catodo            --> XIAO GND (C-)
  *
  *   COMANDI DISPONIBILI NEL MONITOR SERIALE (115200 baud):
  *     't' = AUTOTEST CAN (Livelli a riposo, loopback, misura tempi ns, TWAI 250 kbps)
  *     'b' = TEST TELEMETRIA BMS (Interrogazione seriale 9600 baud via PC817, lettura risposta JBD)
  *     'u' = TEST STATICO U2 (Accende il LED di U2 per 6 secondi per misura col multimetro)
- *     'l' = TEST U3 / LED1 (Lampeggia D3 a 1 Hz per 6 secondi per verifica visiva LED1)
+ *     'l' = TEST U3 SU D3 (Commuta D3 ON/OFF per 6 s per verifica multimetro su Zener/BMS_RX)
+ *     '1'..'5' = SIMULAZIONE STATI LED1 SU D4 (1=Spento, 2=Fisso, 3=Lento 1Hz, 4=Rapido, 5=Fisso 100%)
+ *     '0' = Spegne LED1 su D4 (fine simulazione)
  *     'p' = ATTIVA/DISATTIVA PROBE DI RISVEGLIO (Invia frame di wake-up verso l'ESC)
  *     'r' = RESET / RECOVERY TWAI (Riavvia e ripulisce il driver CAN dell'ESP32-S3)
+ *     'h' = Mostra la legenda comandi
  * ====================================================================================================
  */
 
@@ -51,14 +57,15 @@
 #include "driver/twai.h"
 #include "driver/gpio.h"
 
-#define CAN_TX_PIN GPIO_NUM_2   // D1 sullo XIAO -> CTX su MCU-230
-#define CAN_RX_PIN GPIO_NUM_3   // D2 sullo XIAO -> CRX su MCU-230
-#define BMS_TX_PIN 43           // D6 sullo XIAO -> Catodo U2 PC817
-#define BMS_RX_PIN 44           // D7 sullo XIAO -> Emettitore U1 PC817
-#define U3_CTRL_PIN GPIO_NUM_4  // D3 sullo XIAO (GPIO4) -> Anodo U3 PC817 tramite R5 470 Ohm
+#define CAN_TX_PIN     GPIO_NUM_2   // D1 sullo XIAO -> CTX su MCU-230
+#define CAN_RX_PIN     GPIO_NUM_3   // D2 sullo XIAO -> CRX su MCU-230
+#define U3_CTRL_PIN    GPIO_NUM_4   // D3 sullo XIAO (GPIO4) -> Anodo U3 PC817 tramite R5 470 Ohm
+#define STATUS_LED_PIN GPIO_NUM_5   // D4 sullo XIAO (GPIO5) -> R 220-330 Ohm -> LED1 verde -> C-
+#define BMS_TX_PIN     43           // D6 sullo XIAO -> Catodo U2 PC817
+#define BMS_RX_PIN     44           // D7 sullo XIAO -> Emettitore U1 PC817
 
 #ifndef LED_BUILTIN
-#define LED_BUILTIN 21          // LED giallo integrato XIAO ESP32-S3
+#define LED_BUILTIN    21           // LED giallo integrato XIAO ESP32-S3
 #endif
 
 static uint32_t totalPacketsReceived = 0;
@@ -66,6 +73,7 @@ static uint32_t lastProbeTime        = 0;
 static uint8_t  rollingCounter       = 0;
 static bool     probeEnabled         = true;
 static bool     twaiInstalled        = false;
+static uint8_t  ledSimMode           = 0; // 0=Spento, 1=Spento, 2=Fisso, 3=Lento 1Hz, 4=Rapido, 5=Fisso 100%
 
 // Configurazione timing TWAI attiva per 250 kbps
 static twai_timing_config_t activeTiming250k = TWAI_TIMING_CONFIG_250KBITS();
@@ -383,32 +391,86 @@ void testU2StaticMultimeter() {
     Serial.println("======================================================================\n");
 }
 
-// Test dinamico U3 / LED1: lampeggia D3 per 6 secondi a 1 Hz
+// Test dinamico U3 (pull-up BMS su D3 / GPIO4): commuta D3 per 6 secondi a 1 Hz
 void testU3Blink() {
     Serial.println("\n======================================================================");
-    Serial.println("   TEST U3 PILOTATO DA D3 (GPIO4): SIMULAZIONE STATO RICARICA (1 Hz)  ");
-    Serial.println("   Verifica visiva: LED1 verde lampeggia (ON/OFF) per 6 secondi!      ");
+    Serial.println("   TEST U3 SU D3 (GPIO4): COMMUTAZIONE PULL-UP BMS_RX (1 Hz, 6 s)     ");
+    Serial.println("   Verifica con multimetro su U3 Pin 3 / Zener 3.3V (rispetto a B-)   ");
     Serial.println("======================================================================");
     for (int i = 0; i < 6; i++) {
-        digitalWrite((int)U3_CTRL_PIN, LOW); // U3 spento -> LED1 spento
-        Serial.printf("   [%d/6] D3 = LOW  -> LED1 SPENTO (Zero-Drain)\n", i + 1);
+        digitalWrite((int)U3_CTRL_PIN, LOW);
+        Serial.printf("   [%d/6] D3 = LOW  -> U3 APERTO (Zero-Drain)\n", i + 1);
         delay(500);
-        digitalWrite((int)U3_CTRL_PIN, HIGH); // U3 acceso -> LED1 acceso
-        Serial.printf("   [%d/6] D3 = HIGH -> LED1 ACCESO (~2.1V Clamp)\n", i + 1);
+        digitalWrite((int)U3_CTRL_PIN, HIGH);
+        Serial.printf("   [%d/6] D3 = HIGH -> U3 CHIUSO (Clamp Zener ~3.3V)\n", i + 1);
         delay(500);
     }
-    digitalWrite((int)U3_CTRL_PIN, HIGH); // Torna fisso acceso a fine test
-    Serial.println("🟢 [U3 RIPRISTINATO]: D3 = HIGH (LED1 fisso acceso, pull-up pronto)");
+    digitalWrite((int)U3_CTRL_PIN, HIGH);
+    Serial.println("🟢 [U3 RIPRISTINATO]: D3 = HIGH (pull-up BMS_RX attivo)");
     Serial.println("======================================================================\n");
+}
+
+// Simulazione non-bloccante degli stati di LED1 verde su D4 (GPIO5)
+void updateLedSimulation() {
+    static uint32_t lastToggle = 0;
+    static bool     pinHigh    = false;
+    uint32_t now = millis();
+
+    switch (ledSimMode) {
+        case 0:
+        case 1: // SPENTO (solo USB / attesa ESC)
+            pinHigh = false;
+            digitalWrite((int)STATUS_LED_PIN, LOW);
+            break;
+        case 2:
+        case 5: // VERDE FISSO (ESC registrato / 100% bilanciata)
+            pinHigh = true;
+            digitalWrite((int)STATUS_LED_PIN, HIGH);
+            break;
+        case 3: // LAMPEGGIO LENTO 1 Hz (500/500 ms — carica < 100%)
+            if (now - lastToggle >= 500) {
+                lastToggle = now;
+                pinHigh = !pinHigh;
+                digitalWrite((int)STATUS_LED_PIN, pinHigh ? HIGH : LOW);
+            }
+            break;
+        case 4: // LAMPEGGIO RAPIDO ~3.3 Hz (150/150 ms — 100% in bilanciamento)
+            if (now - lastToggle >= 150) {
+                lastToggle = now;
+                pinHigh = !pinHigh;
+                digitalWrite((int)STATUS_LED_PIN, pinHigh ? HIGH : LOW);
+            }
+            break;
+    }
+}
+
+void printDiagHelp() {
+    Serial.println("   Comandi Monitor Seriale (115200 baud):");
+    Serial.println("     't' = Autotest CAN (D1/D2 <-> MCU-230, loopback, ns, TWAI 250k)");
+    Serial.println("     'b' = Test telemetria BMS JBD via PC817 (D6/D7)");
+    Serial.println("     'u' = Test statico U2 (D6=LOW fisso 6s per misura multimetro)");
+    Serial.println("     'l' = Test commutazione U3 su D3 (6s per misura su Zener 3.3V)");
+    Serial.println("     'p' = Attiva/Disattiva Probe risveglio ESC | 'r' = Reset TWAI");
+    Serial.println("     --- SIMULAZIONE STATI LED1 SU D4 (GPIO5) ---");
+    Serial.println("     '0' / '1' = LED1 SPENTO (solo USB / attesa ESC)");
+    Serial.println("     '2'       = LED1 VERDE FISSO (ESC registrato / marcia)");
+    Serial.println("     '3'       = LED1 LAMPEGGIO LENTO 1Hz (carica < 100%)");
+    Serial.println("     '4'       = LED1 LAMPEGGIO RAPIDO (100% in bilanciamento)");
+    Serial.println("     '5'       = LED1 VERDE FISSO (100% e bilanciata)");
+    Serial.println("     'h'       = Mostra nuovamente questa legenda");
 }
 
 void setup() {
     pinMode(LED_BUILTIN, OUTPUT);
     digitalWrite(LED_BUILTIN, LOW);
 
-    // Inizializza D3 (GPIO4) per pilotare l'optoisolatore U3
+    // D3 (GPIO4): pilota U3 fisso HIGH (pull-up BMS_RX con Zener 3.3V)
     pinMode((int)U3_CTRL_PIN, OUTPUT);
-    digitalWrite((int)U3_CTRL_PIN, HIGH); // Pull-up attivo e LED1 acceso di default
+    digitalWrite((int)U3_CTRL_PIN, HIGH);
+
+    // D4 (GPIO5): pilota LED1 verde di stato (lato C-), parte SPENTO
+    pinMode((int)STATUS_LED_PIN, OUTPUT);
+    digitalWrite((int)STATUS_LED_PIN, LOW);
 
     Serial.begin(115200);
     uint32_t t0 = millis();
@@ -420,9 +482,9 @@ void setup() {
     gpio_pulldown_dis(GPIO_NUM_44);
 
     Serial.println("\n======================================================================");
-    Serial.println("   BOOSTED BOARD - TOOL DIAGNOSTICA HARDWARE & SNIFFER CAN (v5.0)     ");
-    Serial.println("   Comandi: 't'=Autotest | 'b'=Test BMS | 'u'=Test U2 | 'l'=Blink U3  ");
-    Serial.println("            'p'=Probe ESC on/off | 'r'=Reset TWAI                     ");
+    Serial.println("   BOOSTED BOARD - TOOL DIAGNOSTICA HARDWARE & SNIFFER CAN (v0.6.4)   ");
+    Serial.println("======================================================================");
+    printDiagHelp();
     Serial.println("======================================================================");
 
     runHardwareSelfTest();
@@ -430,13 +492,27 @@ void setup() {
 }
 
 void loop() {
+    updateLedSimulation();
+
     if (Serial.available()) {
         char c = Serial.read();
         if (c == 't' || c == 'T') runHardwareSelfTest();
         else if (c == 'b' || c == 'B') testBmsOptoSerial();
         else if (c == 'u' || c == 'U') testU2StaticMultimeter();
         else if (c == 'l' || c == 'L') testU3Blink();
-        else if (c == 'p' || c == 'P') {
+        else if (c == 'h' || c == 'H' || c == '?') printDiagHelp();
+        else if (c >= '0' && c <= '5') {
+            ledSimMode = (uint8_t)(c - '0');
+            const char* desc[] = {
+                "SPENTO (fine simulazione)",
+                "SPENTO (solo USB / attesa ESC)",
+                "VERDE FISSO (ESC registrato)",
+                "LAMPEGGIO LENTO 1Hz (carica < 100%)",
+                "LAMPEGGIO RAPIDO (100% in bilanciamento)",
+                "VERDE FISSO (100% e bilanciata)"
+            };
+            Serial.printf("💡 [TEST LED1 D4] Stato '%c' -> %s\n", c, desc[ledSimMode]);
+        } else if (c == 'p' || c == 'P') {
             probeEnabled = !probeEnabled;
             Serial.printf("[CMD] Probe risveglio: %s\n", probeEnabled ? "ATTIVO" : "DISATTIVATO");
         } else if (c == 'r' || c == 'R') {

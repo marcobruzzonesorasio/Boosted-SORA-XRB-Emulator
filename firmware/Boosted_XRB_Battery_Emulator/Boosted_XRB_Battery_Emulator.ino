@@ -1,21 +1,24 @@
 /*
  * ====================================================================================================
- *   BOOSTED BOARD - FIRMWARE DEFINITIVO EMULATORE BATTERIA EXTENDED RANGE (XRB) + JBD BMS (v6.0)
+ *   BOOSTED BOARD - EMULATORE BATTERIA EXTENDED RANGE (XRB v2.5.1) + JBD BMS — v0.6.4
  * ====================================================================================================
  *   Piattaforma: Seeed Studio XIAO ESP32-S3 (Xtensa Dual-Core 240MHz)
  *   Target: Boosted Board ESC (v2.1.9+ / v2.3.3 / v3.3.2) con Batteria Custom 13S2P & JBD SP14S004
- *   Autore: DeepMind Antigravity & Marco Bruzzone Sorasio +393480937163 marco.sorasio@gmail.com
- *   Licenza: Open Source / MIT - Progetto di restauro Boosted Board Mini X (BOOSTED - SORA 0.2)
+ *   Autore: Marco Bruzzone Sorasio +393480937163 marco.sorasio@gmail.com
+ *   Licenza: Open Source / MIT - Progetto BOOSTED - SORA 0.2
  * ====================================================================================================
  *
- *   NOVITA' v6.0 (Calibrata bit-per-bit su trace CAN reale di XRB v2.5.1 - courtesy of David Wang):
- *     1. Blocco critico 20 ms completo: 0x33448 (limiti corrente mA) + 0x23417 & 0x13417 (limiti
- *        potenza mW: 1350 W discharge / regen dinamica da V_pack) + 0x33445 (tensioni celle/pacco).
- *     2. Risposta identità estesa 0x34316 (01 0C 00) nell'ordine esatto 0x25415 -> 0x05415 -> 0x15415
- *        con firma autentica XRB v2.5.1 ("90840") e suffisso HW 0x01 0x41 (fix BlastOff/Ride BLE).
- *     3. Boot burst autentico ogni 25 ms (0x33440/1/2/3 + 0x33417) fino a conferma ESC (02 06 00).
- *     4. Telemetria temperature NTC reali da BMS JBD su 0x33446 ogni 2000 ms (in 0.01 °C).
- *     5. Contatore 0x3344A sincronizzato (-100/100ms) e rimosso spam 0x3B41A in IDLE/THROTTLE.
+ *   VERSIONE v0.6.4 (Operativa pulita — simulazioni LED spostate nello sketch di test hardware):
+ *     - D3 (GPIO4) -> U3 fisso HIGH (pull-up BMS_RX sempre stabile con Zener 3.3V su BMS_RX/B-).
+ *     - D4 (GPIO5) -> LED1 verde di stato (lato C-):
+ *         * Solo USB / in attesa ESC:             SPENTO
+ *         * ESC registrato XRB (non in carica):   VERDE FISSO
+ *         * Carica (I > +100mA, isteresi +30mA):
+ *             - SoC < 100%:                       LAMPEGGIO LENTO (1 Hz: 500/500 ms)
+ *             - SoC == 100%, delta > 20 mV:       LAMPEGGIO RAPIDO (~3.3 Hz: 150/150 ms)
+ *             - SoC == 100%, delta <= 20 mV:      VERDE FISSO (isteresi 20/28 mV)
+ *     - Lettura reale 13 celle JBD (cmd 0x04 alternato a 0x03) con checksum verificato.
+ *     - Limiti motori CAN (35 A / 1350 W) sempre invariati in sicurezza (zero blocchi motori).
  * ====================================================================================================
  */
 
@@ -23,52 +26,79 @@
 #include "driver/twai.h"
 #include "driver/gpio.h"
 
-// Definizione Pin Hardware (PCB BOOSTED - SORA 0.2)
-#define CAN_TX_PIN GPIO_NUM_2   // D1 sullo XIAO -> CTX su SN65HVD230 (MCU-230)
-#define CAN_RX_PIN GPIO_NUM_3   // D2 sullo XIAO -> CRX su SN65HVD230 (MCU-230)
-#define BMS_TX_PIN 43           // D6 sullo XIAO -> Catodo U2 PC817 (TX verso BMS RX)
-#define BMS_RX_PIN 44           // D7 sullo XIAO -> Emettitore U1 PC817 (RX da BMS TX)
-#define U3_CTRL_PIN GPIO_NUM_4  // D3 sullo XIAO (GPIO4) -> Anodo U3 PC817 tramite R5 470 Ohm
+// Definizione Pin Hardware (PCB BOOSTED - SORA 0.2 con modifica Zener 3.3V + LED1 su D4)
+#define CAN_TX_PIN     GPIO_NUM_2   // D1 sullo XIAO -> CTX su SN65HVD230 (MCU-230)
+#define CAN_RX_PIN     GPIO_NUM_3   // D2 sullo XIAO -> CRX su SN65HVD230 (MCU-230)
+#define U3_CTRL_PIN    GPIO_NUM_4   // D3 sullo XIAO (GPIO4) -> Anodo U3 PC817 (fisso HIGH: pull-up BMS)
+#define STATUS_LED_PIN GPIO_NUM_5   // D4 sullo XIAO (GPIO5) -> R 220-330 Ohm -> LED1 verde -> GND (C-)
+#define BMS_TX_PIN     43           // D6 sullo XIAO -> Catodo U2 PC817 (TX verso BMS RX)
+#define BMS_RX_PIN     44           // D7 sullo XIAO -> Emettitore U1 PC817 (RX da BMS TX)
 
 #ifndef LED_BUILTIN
-#define LED_BUILTIN 21          // LED giallo XIAO ESP32-S3 (attivo LOW)
+#define LED_BUILTIN    21           // LED giallo integrato XIAO ESP32-S3 (attivo LOW)
 #endif
+
+// Soglie con isteresi per stato di carica e bilanciamento (solo LED1 su D4)
+static const int32_t  CHG_ENTER_CURRENT_MA  = 100; // Entra in stato carica LED se I > +100 mA
+static const int32_t  CHG_EXIT_CURRENT_MA   = 30;  // Esce da stato carica LED se I < +30 mA
+static const uint16_t BALANCE_OK_MAX_MV     = 20;  // Considerata bilanciata se delta <= 20 mV
+static const uint16_t BALANCE_UNBAL_MIN_MV  = 28;  // Torna in bilanciamento solo se delta >= 28 mV
 
 // Seriale univoco batteria (6 byte) — seguito sempre dal suffisso HW XRB {0x01, 0x41}
 static const uint8_t XRB_SERIAL_6B[6] = {0x49, 0x54, 0x53, 0x4F, 0x52, 0x41}; // "ITSORA"
 
-// Limiti elettrici XRB nominali (verificati da trace reale XRB v2.5.1)
-static const uint32_t XRB_MAX_DISCHARGE_MA = 35000;    // 35.0 A max scarica
-static const uint32_t XRB_MAX_DISCHARGE_MW = 1350000;  // 1350 W max scarica
-static const uint32_t XRB_MAX_REGEN_MA     = 20000;    // 20.0 A max rigenerazione (normale)
-static const uint32_t XRB_HIGH_SOC_REGEN_MA = 7500;    // 7.5 A rigenerazione ridotta se SoC >= 98%
+// Limiti elettrici XRB nominali (verificati da trace reale XRB v2.5.1 — SEMPRE attivi in sicurezza)
+static const uint32_t XRB_MAX_DISCHARGE_MA  = 35000;    // 35.0 A max scarica
+static const uint32_t XRB_MAX_DISCHARGE_MW  = 1350000;  // 1350 W max scarica
+static const uint32_t XRB_MAX_REGEN_MA      = 20000;    // 20.0 A max rigenerazione (normale)
+static const uint32_t XRB_HIGH_SOC_REGEN_MA = 7500;     // 7.5 A rigenerazione ridotta se SoC >= 98%
+
+// Stati possibili del LED1 di stato su D4
+enum LedStatusMode : uint8_t {
+    LED_MODE_OFF_IDLE = 0,         // Solo USB / in attesa ESC -> SPENTO
+    LED_MODE_RIDE_ESC_OK,          // ESC registrato XRB (non in carica) -> VERDE FISSO
+    LED_MODE_CHG_CHARGING,         // Corrente positiva (carica < 100%) -> LAMPEGGIO LENTO (500/500 ms)
+    LED_MODE_CHG_BALANCING,        // Corrente positiva, 100%, delta > soglia -> LAMPEGGIO RAPIDO (150/150 ms)
+    LED_MODE_CHG_FULL_BALANCED     // Corrente positiva, 100% e bilanciata -> VERDE FISSO
+};
+
+static LedStatusMode lastLedMode      = LED_MODE_OFF_IDLE;
+static bool          ledModeInit      = false;
+static bool          ledChargingLatch = false; // Isteresi corrente carica (solo LED1)
+static bool          cellsBalancedLat = false; // Isteresi bilanciamento celle (20/28 mV)
 
 // Struttura Telemetria Batteria condivisa
 struct BatteryTelemetry {
     uint32_t packVoltageMv    = 46500; // Valore di avvio prudenziale (46.50V)
-    int32_t  currentMa        = 0;     // Corrente istantanea in mA (negativo = scarica)
+    int32_t  currentMa        = 0;     // Corrente istantanea in mA (negativo = scarica, positivo = carica)
     int32_t  avgCurrentMa     = 0;     // Corrente filtrata/media in mA (per 0x33447)
-    uint16_t lowestCellMv     = 3576;  // Cella minima in mV (3.576V)
-    uint16_t highestCellMv    = 3586;  // Cella massima in mV (3.586V)
+    uint16_t lowestCellMv     = 3576;  // Cella minima reale in mV (da JBD cmd 0x04)
+    uint16_t highestCellMv    = 3586;  // Cella massima reale in mV (da JBD cmd 0x04)
+    uint16_t cellDeltaMv      = 999;   // Differenza (highestCellMv - lowestCellMv) in mV
+    uint8_t  numCells         = 13;    // Numero serie lette dal BMS
     uint16_t tempMinCentiC    = 2200;  // Temperatura minima NTC in 0.01 °C (22.00 °C)
     uint16_t tempMaxCentiC    = 2250;  // Temperatura massima NTC in 0.01 °C (22.50 °C)
     uint8_t  socPercent       = 50;    // Percentuale di carica reale (0-100%)
     bool     chgMosfet        = true;  // Stato MOSFET carica
     bool     dsgMosfet        = true;  // Stato MOSFET scarica
-    bool     validData        = false; // Dati confermati dal BMS
-    uint32_t lastBmsUpdate    = 0;     // Timestamp ultima lettura valida
+    bool     validData        = false; // Dati Basic Info (0x03) confermati dal BMS
+    bool     cellsValid       = false; // Tensioni singole celle (0x04) confermate dal BMS
+    uint32_t lastBmsUpdate    = 0;     // Timestamp ultima lettura valida (0x03)
+    uint32_t lastCellsUpdate  = 0;     // Timestamp ultima lettura celle (0x04)
 } bmsData;
 
-// Buffer di ricezione asincrono non-bloccante per UART BMS
+// Buffer di ricezione asincrono non-bloccante per UART BMS (gestisce sia 0x03 che 0x04)
 static uint8_t  bmsRxBuf[64];
 static uint8_t  bmsRxIdx        = 0;
 static uint32_t bmsLastByteTime = 0;
+static bool     pollCellsNext   = false; // Alterna 0x03 (Basic Info) e 0x04 (Cell Voltages)
 
 // Variabili di stato del bus CAN
 static bool     twaiInstalled        = false;
 static uint32_t totalPacketsReceived = 0;
 static uint8_t  rollingCounter       = 0;
 static bool     escRegistered        = false;
+static uint32_t lastRegistrationMs   = 0;
 static uint8_t  currentEscMode       = 0xFF;
 
 // Timers per invio periodico frame CAN (millisecondi)
@@ -82,6 +112,17 @@ static uint32_t lastBmsPollReq  = 0;
 
 // Configurazione standard 250 kbps (TWAI ESP32-S3)
 static twai_timing_config_t activeTiming250k = TWAI_TIMING_CONFIG_250KBITS();
+
+const char* ledModeName(LedStatusMode m) {
+    switch (m) {
+        case LED_MODE_OFF_IDLE:          return "SPENTO (solo USB / in attesa ESC)";
+        case LED_MODE_RIDE_ESC_OK:       return "VERDE FISSO (ESC registrato XRB)";
+        case LED_MODE_CHG_CHARGING:      return "LAMPEGGIO LENTO 1Hz (carica < 100%)";
+        case LED_MODE_CHG_BALANCING:     return "LAMPEGGIO RAPIDO (100% in bilanciamento)";
+        case LED_MODE_CHG_FULL_BALANCED: return "VERDE FISSO (100% e bilanciata!)";
+        default:                         return "SCONOSCIUTO";
+    }
+}
 
 void cleanResetPin(gpio_num_t pin) {
     gpio_reset_pin(pin);
@@ -101,17 +142,15 @@ bool sendBoostedFrame(uint32_t header20bit, uint8_t len, const uint8_t* payload)
     }
     rollingCounter = (rollingCounter + 1) & 0x0F;
 
-    esp_err_t res = twai_transmit(&txMsg, 0); // Timeout 0 ms per zero ritardi sul loop
+    esp_err_t res = twai_transmit(&txMsg, 0);
     return (res == ESP_OK);
 }
 
 // Invia il blocco di annuncio boot XRB v2.5.1 (ripetuto ogni 25 ms finché l'ESC non conferma 02 06 00)
 void sendXrbBootAnnouncement() {
-    // 1. 0x33440: Firmware XRB v2.5.1 + build ASCII "90840"
     const uint8_t btyVer[8] = {0x02, 0x05, 0x01, 0x39, 0x30, 0x38, 0x34, 0x30};
     sendBoostedFrame(0x33440, 8, btyVer);
 
-    // 2. 0x33441: Seriale 6 byte + suffisso HW XRB (0x01, 0x41)
     const uint8_t btySn[8] = {
         XRB_SERIAL_6B[0], XRB_SERIAL_6B[1], XRB_SERIAL_6B[2],
         XRB_SERIAL_6B[3], XRB_SERIAL_6B[4], XRB_SERIAL_6B[5],
@@ -119,15 +158,12 @@ void sendXrbBootAnnouncement() {
     };
     sendBoostedFrame(0x33441, 8, btySn);
 
-    // 3. 0x33442: Codice capacità/identificatore XRB (4002 = 0x0FA2)
     const uint8_t xrbPing[8] = {0x00, 0x00, 0xA2, 0x0F, 0x00, 0x00, 0x00, 0x00};
     sendBoostedFrame(0x33442, 8, xrbPing);
 
-    // 4. 0x33443: Identificatore univoco hardware XRB (81 10 C4 09 0D 00 00 00)
     const uint8_t xrbId[8] = {0x81, 0x10, 0xC4, 0x09, 0x0D, 0x00, 0x00, 0x00};
     sendBoostedFrame(0x33443, 8, xrbId);
 
-    // 5. 0x33417 (7 byte + 2 byte): Stato pronto XRB
     const uint8_t xrbRegReq[7] = {0x00, 0x7D, 0x00, 0x64, 0x00, 0x64, 0x00};
     sendBoostedFrame(0x33417, 7, xrbRegReq);
 
@@ -136,23 +172,22 @@ void sendXrbBootAnnouncement() {
 }
 
 // Risposta multi-frame all'interrogazione identità ESC / BLE (0x34316 -> 01 0C 00)
-// ORDINE ESATTO dal trace reale: 0x25415 -> 0x05415 -> 0x15415
+// ORDINE e spaziatura (~2 ms) dal trace reale: 0x25415 -> 0x05415 -> 0x15415
 void sendXrbExtendedIdentity() {
     Serial.println("⚡ [EMULATORE XRB] Invio identità estesa XRB v2.5.1 (25415 -> 05415 -> 15415)...");
 
-    // 1. 0x25415 (8 byte): 00 00 + primi 6 byte del seriale
     const uint8_t btySnReg[8] = {
         0x00, 0x00,
         XRB_SERIAL_6B[0], XRB_SERIAL_6B[1], XRB_SERIAL_6B[2],
         XRB_SERIAL_6B[3], XRB_SERIAL_6B[4], XRB_SERIAL_6B[5]
     };
     sendBoostedFrame(0x25415, 8, btySnReg);
+    delay(2);
 
-    // 2. 0x05415 (8 byte): suffisso HW (01 41) + FW v2.5.1 (02 05 01) + 00 + XRB A2 0F
     const uint8_t btyVerReg[8] = {0x01, 0x41, 0x02, 0x05, 0x01, 0x00, 0xA2, 0x0F};
     sendBoostedFrame(0x05415, 8, btyVerReg);
+    delay(2);
 
-    // 3. 0x15415 (3 byte): chiusura multi-frame release pubblica (0x02)
     const uint8_t btyRel[3] = {0x00, 0x00, 0x02};
     sendBoostedFrame(0x15415, 3, btyRel);
 }
@@ -168,52 +203,117 @@ void triggerRemotePairingMode() {
     Serial.println("👉 Accendi il telecomando Boosted e premi rapidamente 5 volte il suo tastino!\n");
 }
 
-// Stato corrente del LED1/U3 (true = acceso / pull-up attivo)
-static bool u3LedState         = true;
-static bool chargingBlinkMode  = false;
-
-// Invia la richiesta periodica al BMS JBD (Scrittura immediata, 0 ms di blocco)
-void sendJbdPollRequest() {
-    digitalWrite((int)U3_CTRL_PIN, HIGH); // Assicura pull-up stabile durante la trasmissione
-    if (bmsRxIdx > 0 && (millis() - bmsLastByteTime > 200)) {
-        bmsRxIdx = 0; // Timeout pacchetto incompleto
-    }
-    const uint8_t jbdCmd[7] = {0xDD, 0xA5, 0x03, 0x00, 0xFF, 0xFD, 0x77};
-    Serial1.write(jbdCmd, sizeof(jbdCmd));
-}
-
-// Gestione dinamica LED1 di stato tramite U3:
-// - Marcia/Standby: LED1 acceso fisso (D3 = HIGH)
-// - Ricarica con switch spento (Current > 50 mA e DSG OFF): LAMPEGGIA a 1 Hz (500ms ON / 500ms OFF)
-//   sincronizzando il poll BMS JBD esattamente all'inizio del semiperiodo ON (zero interferenze!)
-// - Carica ultimata (SoC >= 99%): TORNA FISSO ACCESO
-void updateChargingLedStatus() {
-    static uint32_t lastLedToggle = 0;
-    uint32_t now = millis();
-
-    bool isCharging = (bmsData.currentMa > 50) && (!bmsData.dsgMosfet);
-    bool isFull     = (bmsData.socPercent >= 99);
-    chargingBlinkMode = (isCharging && !isFull);
-
-    if (chargingBlinkMode) {
-        if (now - lastLedToggle >= 500) {
-            lastLedToggle = now;
-            u3LedState = !u3LedState;
-            digitalWrite((int)U3_CTRL_PIN, u3LedState ? HIGH : LOW);
-
-            // Poll BMS sincronizzato all'inizio dei 500 ms ON (il JBD risponde in ~45 ms)
-            if (u3LedState) {
-                lastBmsPollReq = now;
-                sendJbdPollRequest();
-            }
+// Calcola lo stato logico corrente di LED1 (solo dati reali BMS / ESC)
+LedStatusMode computeLedStatusMode() {
+    // Aggiornamento isteresi corrente di carica (solo LED1, non influenza mai il CAN!)
+    if (bmsData.validData) {
+        if (!ledChargingLatch && bmsData.currentMa > CHG_ENTER_CURRENT_MA) {
+            ledChargingLatch = true;
+        } else if (ledChargingLatch && bmsData.currentMa < CHG_EXIT_CURRENT_MA) {
+            ledChargingLatch = false;
         }
     } else {
-        u3LedState = true;
-        digitalWrite((int)U3_CTRL_PIN, HIGH);
+        ledChargingLatch = false;
+    }
+
+    // Aggiornamento isteresi bilanciamento celle (20 mV / 28 mV)
+    if (bmsData.cellsValid) {
+        if (!cellsBalancedLat && bmsData.cellDeltaMv <= BALANCE_OK_MAX_MV) {
+            cellsBalancedLat = true;
+        } else if (cellsBalancedLat && bmsData.cellDeltaMv >= BALANCE_UNBAL_MIN_MV) {
+            cellsBalancedLat = false;
+        }
+    } else {
+        cellsBalancedLat = false;
+    }
+
+    // 1. Se corrente positiva in ingresso (carica attiva)
+    if (ledChargingLatch) {
+        if (bmsData.socPercent < 100) {
+            return LED_MODE_CHG_CHARGING;
+        }
+        return cellsBalancedLat ? LED_MODE_CHG_FULL_BALANCED : LED_MODE_CHG_BALANCING;
+    }
+
+    // 2. Non in carica: verde fisso SOLO se l'ESC si è registrato (da sola USB resta SPENTO)
+    return escRegistered ? LED_MODE_RIDE_ESC_OK : LED_MODE_OFF_IDLE;
+}
+
+// Pilota fisicamente LED1 su D4 (GPIO5) in base alla macchina a stati
+void updateStatusLed() {
+    static uint32_t lastLedToggle = 0;
+    static bool     ledPinHigh    = false;
+    uint32_t now = millis();
+
+    LedStatusMode mode = computeLedStatusMode();
+
+    if (!ledModeInit || mode != lastLedMode) {
+        ledModeInit   = true;
+        lastLedMode   = mode;
+        lastLedToggle = now;
+        Serial.printf("💡 [LED1 D4] %s\n", ledModeName(mode));
+    }
+
+    switch (mode) {
+        case LED_MODE_OFF_IDLE:
+            ledPinHigh = false;
+            digitalWrite((int)STATUS_LED_PIN, LOW);
+            break;
+
+        case LED_MODE_RIDE_ESC_OK:
+        case LED_MODE_CHG_FULL_BALANCED:
+            ledPinHigh = true;
+            digitalWrite((int)STATUS_LED_PIN, HIGH);
+            break;
+
+        case LED_MODE_CHG_CHARGING:
+            // Lampeggio lento 1 Hz (500 ms ON / 500 ms OFF)
+            if (now - lastLedToggle >= 500) {
+                lastLedToggle = now;
+                ledPinHigh = !ledPinHigh;
+                digitalWrite((int)STATUS_LED_PIN, ledPinHigh ? HIGH : LOW);
+            }
+            break;
+
+        case LED_MODE_CHG_BALANCING:
+            // Lampeggio rapido ~3.3 Hz (150 ms ON / 150 ms OFF)
+            if (now - lastLedToggle >= 150) {
+                lastLedToggle = now;
+                ledPinHigh = !ledPinHigh;
+                digitalWrite((int)STATUS_LED_PIN, ledPinHigh ? HIGH : LOW);
+            }
+            break;
     }
 }
 
-// Ricezione e parsing asincrono dei byte in arrivo dal BMS JBD
+// Invia la richiesta periodica al BMS JBD alternando 0x03 (Basic Info) e 0x04 (Cell Voltages)
+void sendJbdPollRequest() {
+    if (bmsRxIdx > 0 && (millis() - bmsLastByteTime > 200)) {
+        bmsRxIdx = 0;
+    }
+
+    if (!pollCellsNext) {
+        const uint8_t jbdCmd03[7] = {0xDD, 0xA5, 0x03, 0x00, 0xFF, 0xFD, 0x77};
+        Serial1.write(jbdCmd03, sizeof(jbdCmd03));
+    } else {
+        const uint8_t jbdCmd04[7] = {0xDD, 0xA5, 0x04, 0x00, 0xFF, 0xFC, 0x77};
+        Serial1.write(jbdCmd04, sizeof(jbdCmd04));
+    }
+    pollCellsNext = !pollCellsNext;
+}
+
+// Verifica checksum JBD (somma byte [2..3+len], complemento a 2 su 16 bit)
+bool verifyJbdChecksum(const uint8_t* buf, uint8_t dataLen) {
+    uint16_t sum = 0;
+    for (uint8_t i = 2; i < 4 + dataLen; i++) {
+        sum += buf[i];
+    }
+    uint16_t calc  = (uint16_t)(0x10000UL - sum);
+    uint16_t rxChk = ((uint16_t)buf[4 + dataLen] << 8) | buf[5 + dataLen];
+    return (calc == rxChk) && (buf[6 + dataLen] == 0x77);
+}
+
+// Ricezione e parsing asincrono dei byte in arrivo dal BMS JBD (comandi 0x03 e 0x04)
 void processBmsIncomingBytes() {
     while (Serial1.available()) {
         uint8_t c = Serial1.read();
@@ -226,47 +326,79 @@ void processBmsIncomingBytes() {
 
         bmsRxBuf[bmsRxIdx++] = c;
 
-        // Pacchetto JBD Basic Info valido (intestazione DD 03, almeno 31 byte per leggere anche NTC)
-        if (bmsRxIdx >= 31 && bmsRxBuf[0] == 0xDD && bmsRxBuf[1] == 0x03) {
-            uint16_t rawVolt = ((uint16_t)bmsRxBuf[4] << 8) | bmsRxBuf[5];
-            int16_t  rawCurr = (int16_t)(((uint16_t)bmsRxBuf[6] << 8) | bmsRxBuf[7]);
-            uint8_t  soc     = bmsRxBuf[23];
-            uint8_t  fetStat = bmsRxBuf[24];
-            uint8_t  numNtc  = bmsRxBuf[26];
+        if (bmsRxIdx >= 4) {
+            uint8_t cmd      = bmsRxBuf[1];
+            uint8_t status   = bmsRxBuf[2];
+            uint8_t dataLen  = bmsRxBuf[3];
+            uint8_t totalLen = 4 + dataLen + 3;
 
-            bmsData.packVoltageMv = (uint32_t)rawVolt * 10;
-            bmsData.currentMa     = (int32_t)rawCurr * 10;
-            // Media esponenziale leggera per il campo corrente filtrata di 0x33447
-            bmsData.avgCurrentMa  = (bmsData.avgCurrentMa * 3 + bmsData.currentMa) / 4;
-            bmsData.socPercent    = (soc <= 100) ? soc : 100;
-            bmsData.chgMosfet     = (fetStat & 0x01);
-            bmsData.dsgMosfet     = (fetStat & 0x02);
-
-            uint16_t avgCell = bmsData.packVoltageMv / 13;
-            bmsData.lowestCellMv  = (avgCell > 10) ? (avgCell - 10) : avgCell;
-            bmsData.highestCellMv = avgCell + 10;
-
-            // Estrazione temperature NTC reali dal BMS JBD (unità JBD: 0.1 K -> convertite in 0.01 °C)
-            if (numNtc >= 1) {
-                uint16_t rawT1 = ((uint16_t)bmsRxBuf[27] << 8) | bmsRxBuf[28];
-                uint16_t rawT2 = (numNtc >= 2) ? (((uint16_t)bmsRxBuf[29] << 8) | bmsRxBuf[30]) : rawT1;
-                int32_t t1Centi = ((int32_t)rawT1 - 2731) * 10;
-                int32_t t2Centi = ((int32_t)rawT2 - 2731) * 10;
-                // Clamp di sicurezza in range plausibile (5.00 °C .. 60.00 °C)
-                if (t1Centi >= 500 && t1Centi <= 6000 && t2Centi >= 500 && t2Centi <= 6000) {
-                    bmsData.tempMinCentiC = (uint16_t)min(t1Centi, t2Centi);
-                    bmsData.tempMaxCentiC = (uint16_t)max(t1Centi, t2Centi);
-                }
+            if (totalLen > sizeof(bmsRxBuf) || status != 0x00 || (cmd != 0x03 && cmd != 0x04)) {
+                bmsRxIdx = 0;
+                continue;
             }
 
-            bmsData.validData     = true;
-            bmsData.lastBmsUpdate = millis();
+            if (bmsRxIdx >= totalLen) {
+                if (verifyJbdChecksum(bmsRxBuf, dataLen)) {
+                    if (cmd == 0x03 && dataLen >= 27) {
+                        uint16_t rawVolt = ((uint16_t)bmsRxBuf[4] << 8) | bmsRxBuf[5];
+                        int16_t  rawCurr = (int16_t)(((uint16_t)bmsRxBuf[6] << 8) | bmsRxBuf[7]);
+                        uint8_t  soc     = bmsRxBuf[23];
+                        uint8_t  fetStat = bmsRxBuf[24];
+                        uint8_t  numNtc  = bmsRxBuf[26];
 
-            bmsRxIdx = 0;
-            break;
+                        bmsData.packVoltageMv = (uint32_t)rawVolt * 10;
+                        bmsData.currentMa     = (int32_t)rawCurr * 10;
+                        bmsData.avgCurrentMa  = (bmsData.avgCurrentMa * 3 + bmsData.currentMa) / 4;
+                        bmsData.socPercent    = (soc <= 100) ? soc : 100;
+                        bmsData.chgMosfet     = (fetStat & 0x01);
+                        bmsData.dsgMosfet     = (fetStat & 0x02);
+
+                        if (!bmsData.cellsValid) {
+                            uint16_t avgCell = bmsData.packVoltageMv / 13;
+                            bmsData.lowestCellMv  = (avgCell > 10) ? (avgCell - 10) : avgCell;
+                            bmsData.highestCellMv = avgCell + 10;
+                        }
+
+                        if (numNtc >= 1 && dataLen >= 25) {
+                            uint16_t rawT1 = ((uint16_t)bmsRxBuf[27] << 8) | bmsRxBuf[28];
+                            uint16_t rawT2 = (numNtc >= 2 && dataLen >= 27)
+                                                 ? (((uint16_t)bmsRxBuf[29] << 8) | bmsRxBuf[30])
+                                                 : rawT1;
+                            int32_t t1Centi = ((int32_t)rawT1 - 2731) * 10;
+                            int32_t t2Centi = ((int32_t)rawT2 - 2731) * 10;
+                            if (t1Centi >= 500 && t1Centi <= 6000 && t2Centi >= 500 && t2Centi <= 6000) {
+                                bmsData.tempMinCentiC = (uint16_t)min(t1Centi, t2Centi);
+                                bmsData.tempMaxCentiC = (uint16_t)max(t1Centi, t2Centi);
+                            }
+                        }
+
+                        bmsData.validData     = true;
+                        bmsData.lastBmsUpdate = millis();
+                    } else if (cmd == 0x04 && dataLen >= 2) {
+                        uint8_t nCells = dataLen / 2;
+                        uint16_t cMin = 65535;
+                        uint16_t cMax = 0;
+                        for (uint8_t i = 0; i < nCells; i++) {
+                            uint16_t mv = ((uint16_t)bmsRxBuf[4 + i * 2] << 8) | bmsRxBuf[5 + i * 2];
+                            if (mv < cMin) cMin = mv;
+                            if (mv > cMax) cMax = mv;
+                        }
+                        if (cMin > 1500 && cMax < 5000 && cMax >= cMin) {
+                            bmsData.numCells        = nCells;
+                            bmsData.lowestCellMv    = cMin;
+                            bmsData.highestCellMv   = cMax;
+                            bmsData.cellDeltaMv     = cMax - cMin;
+                            bmsData.cellsValid      = true;
+                            bmsData.lastCellsUpdate = millis();
+                        }
+                    }
+                }
+                bmsRxIdx = 0;
+                break;
+            }
         }
 
-        if (bmsRxIdx >= 64) bmsRxIdx = 0;
+        if (bmsRxIdx >= sizeof(bmsRxBuf)) bmsRxIdx = 0;
     }
 }
 
@@ -276,8 +408,8 @@ void decodeBoostedPacket(uint32_t canId, uint8_t len, const uint8_t* data) {
 
     switch (header) {
         case 0x34344:
-            // L'ESC si è appena svegliato e sta annunciando il proprio FW/SN: assicuriamo il boot burst
-            if (!escRegistered) {
+            if (!escRegistered || (millis() - lastRegistrationMs > 1500)) {
+                escRegistered = false;
                 sendXrbBootAnnouncement();
             }
             break;
@@ -289,6 +421,7 @@ void decodeBoostedPacket(uint32_t canId, uint8_t len, const uint8_t* data) {
             } else if (len >= 3 && data[0] == 0x02 && data[1] == 0x06) {
                 Serial.println("\n>>> [ESC -> BTY] Conferma Registrazione (02 06 00) - XRB v2.5.1 ACCETTATA!");
                 escRegistered = true;
+                lastRegistrationMs = millis();
             }
             break;
 
@@ -334,14 +467,12 @@ void runXrbPeriodicTransmission() {
     if (now - last20msTimer >= 20) {
         last20msTimer = now;
 
-        // Calcolo limiti correnti e potenze coerenti con V_pack
         uint32_t maxDisMa = XRB_MAX_DISCHARGE_MA;
         uint32_t maxRegMa = (bmsData.socPercent >= 98) ? XRB_HIGH_SOC_REGEN_MA : XRB_MAX_REGEN_MA;
         uint32_t maxDisMw = XRB_MAX_DISCHARGE_MW;
         uint32_t maxRegMw = (uint32_t)(((uint64_t)maxRegMa * bmsData.packVoltageMv) / 1000ULL);
-        if (maxRegMw > 0x00FFFFFFUL) maxRegMw = 0x00FFFFFFUL; // uint24 max
+        if (maxRegMw > 0x00FFFFFFUL) maxRegMw = 0x00FFFFFFUL;
 
-        // A. 0x33448 (8 byte): Limiti di corrente istantanei [I_dis_max_mA (u32), I_reg_max_mA (u32)]
         uint8_t payload48[8] = {
             (uint8_t)(maxDisMa & 0xFF),
             (uint8_t)((maxDisMa >> 8) & 0xFF),
@@ -354,7 +485,6 @@ void runXrbPeriodicTransmission() {
         };
         sendBoostedFrame(0x33448, 8, payload48);
 
-        // B. 0x23417 (8 byte): Limiti di potenza [0x02, P_dis_max_mW (u32), P_reg_max_mW (u24)]
         uint8_t payload23417[8] = {
             0x02,
             (uint8_t)(maxDisMw & 0xFF),
@@ -367,11 +497,9 @@ void runXrbPeriodicTransmission() {
         };
         sendBoostedFrame(0x23417, 8, payload23417);
 
-        // C. 0x13417 (1 byte): Chiusura multi-frame limiti / Flag stato OK (0x00)
         const uint8_t payload13417[1] = {0x00};
         sendBoostedFrame(0x13417, 1, payload13417);
 
-        // D. 0x33445 (8 byte): Tensioni in mV [LowestCell, HighestCell, PackTotal, 0x0000]
         uint16_t loMv = bmsData.lowestCellMv;
         uint16_t hiMv = bmsData.highestCellMv;
         uint16_t pkMv = (uint16_t)(bmsData.packVoltageMv > 65535 ? 65535 : bmsData.packVoltageMv);
@@ -403,11 +531,9 @@ void runXrbPeriodicTransmission() {
     if (now - last250msTimer >= 250) {
         last250msTimer = now;
 
-        // Ping XRB (0x33442)
         const uint8_t xrbPing[8] = {0x00, 0x00, 0xA2, 0x0F, 0x00, 0x00, 0x00, 0x00};
         sendBoostedFrame(0x33442, 8, xrbPing);
 
-        // Correnti in mA (0x33447): [avgCurrentMa (i32), instCurrentMa (i32)]
         int32_t avgCur = bmsData.avgCurrentMa;
         int32_t cur    = bmsData.currentMa;
         uint8_t payload47[8] = {
@@ -418,7 +544,6 @@ void runXrbPeriodicTransmission() {
         };
         sendBoostedFrame(0x33447, 8, payload47);
 
-        // State of Charge % e Capacità mAh (0x33449)
         uint16_t fullCap = 4002; // 0x0FA2
         uint16_t remCap  = (uint16_t)(((uint32_t)bmsData.socPercent * fullCap) / 100);
         uint8_t  bars    = (bmsData.socPercent == 0) ? 0 : (uint8_t)((bmsData.socPercent + 19) / 20);
@@ -483,25 +608,42 @@ bool startNormalTWAI() {
     return true;
 }
 
+void printHelpMenu() {
+    Serial.println("   Comandi Monitor Seriale (115200 baud):");
+    Serial.println("     's' = Stato completo BMS / Celle / CAN / LED1");
+    Serial.println("     'k' = Pairing telecomando (5 click virtuali)");
+    Serial.println("     'r' = Reset bus CAN + rinegoziazione ESC");
+    Serial.println("     'h' = Mostra nuovamente questa legenda");
+}
+
 void printStatusSummary() {
+    LedStatusMode mode = computeLedStatusMode();
+
     Serial.println("\n======================================================================");
-    Serial.printf("🔋 [BMS JBD] Tensione: %.2f V | Corrente: %.2f A | SoC: %u%% | Temp: %.1f/%.1f °C\n",
+    Serial.printf("🔋 [BMS JBD] Dati validi: %s | Pack: %.2f V | I: %.2f A | SoC: %u%% | Temp: %.1f/%.1f °C\n",
+                  bmsData.validData ? "SI" : "NO",
                   bmsData.packVoltageMv * 0.001f,
                   bmsData.currentMa * 0.001f,
                   bmsData.socPercent,
                   bmsData.tempMinCentiC * 0.01f,
                   bmsData.tempMaxCentiC * 0.01f);
-    Serial.printf("   MOSFET: Carica=%s | Scarica=%s | Ultimo agg: %u ms fa\n",
+    Serial.printf("   Celle (%uS, valide=%s): Min=%u mV | Max=%u mV | Delta=%u mV (%s, isteresi %u/%u mV)\n",
+                  bmsData.numCells, bmsData.cellsValid ? "SI" : "NO",
+                  bmsData.lowestCellMv, bmsData.highestCellMv, bmsData.cellDeltaMv,
+                  cellsBalancedLat ? "BILANCIATE" : "NON BILANCIATE",
+                  BALANCE_OK_MAX_MV, BALANCE_UNBAL_MIN_MV);
+    Serial.printf("   MOSFET: CHG=%s | DSG=%s | Carica LED latch: %s\n",
                   bmsData.chgMosfet ? "ON" : "OFF",
                   bmsData.dsgMosfet ? "ON" : "OFF",
-                  millis() - bmsData.lastBmsUpdate);
+                  ledChargingLatch ? "SI" : "NO");
+    Serial.printf("💡 [LED1 D4] Modo: %s\n", ledModeName(mode));
 
     twai_status_info_t twaiStat;
     twai_get_status_info(&twaiStat);
     Serial.printf("⚡ [CAN TWAI] RX: %u | TX_Err: %u | RX_Err: %u | Bus_Err: %u\n",
                   totalPacketsReceived, twaiStat.tx_error_counter, twaiStat.rx_error_counter, twaiStat.bus_error_count);
     Serial.printf("🛹 [ESC] Registrato: %s | Modo: 0x%02X\n",
-                  escRegistered ? "✅ SI (XRB v2.5.1)" : "⏳ In attesa...", currentEscMode);
+                  escRegistered ? "SI (XRB v2.5.1)" : "In attesa...", currentEscMode);
     Serial.println("======================================================================\n");
 }
 
@@ -509,9 +651,13 @@ void setup() {
     pinMode(LED_BUILTIN, OUTPUT);
     digitalWrite(LED_BUILTIN, LOW);
 
-    // Inizializza D3 (GPIO4) per pilotare l'optoisolatore U3
+    // D3 (GPIO4): pilota U3 fisso HIGH per pull-up BMS_RX sempre attivo finché lo XIAO è acceso
     pinMode((int)U3_CTRL_PIN, OUTPUT);
     digitalWrite((int)U3_CTRL_PIN, HIGH);
+
+    // D4 (GPIO5): parte SPENTO finché ESC o carica non lo attivano
+    pinMode((int)STATUS_LED_PIN, OUTPUT);
+    digitalWrite((int)STATUS_LED_PIN, LOW);
 
     Serial.begin(115200);
     uint32_t t0 = millis();
@@ -523,8 +669,9 @@ void setup() {
     gpio_pulldown_dis(GPIO_NUM_44);
 
     Serial.println("\n======================================================================");
-    Serial.println("   BOOSTED BOARD - EMULATORE BATTERIA XR (XRB v2.5.1) - v6.0          ");
-    Serial.println("   Comandi Seriale: 'k' = Pairing | 's' = Stato | 'r' = Reset CAN     ");
+    Serial.println("   BOOSTED BOARD - EMULATORE BATTERIA XR (XRB v2.5.1) - v0.6.4        ");
+    Serial.println("======================================================================");
+    printHelpMenu();
     Serial.println("======================================================================");
 
     sendJbdPollRequest();
@@ -534,25 +681,26 @@ void setup() {
 }
 
 void loop() {
-    // 0. Gestione dinamica stato LED1 tramite U3 (lampeggia durante la ricarica)
-    updateChargingLedStatus();
+    // 0. Gestione LED1 verde di stato su D4 (GPIO5)
+    updateStatusLed();
 
     // 1. Comandi da Monitor Seriale
     if (Serial.available()) {
         char c = Serial.read();
         if (c == 'k' || c == 'K') triggerRemotePairingMode();
         else if (c == 's' || c == 'S' || c == ' ') printStatusSummary();
+        else if (c == 'h' || c == 'H' || c == '?') printHelpMenu();
         else if (c == 'r' || c == 'R') {
             escRegistered = false;
             startNormalTWAI();
         }
     }
 
-    // 2. Ricezione dati dal BMS (Asincrona, non-bloccante)
+    // 2. Ricezione dati dal BMS (Asincrona, non-bloccante — 0x03 Basic Info & 0x04 Cell Voltages)
     processBmsIncomingBytes();
 
-    // 3. Invio richiesta interrogazione BMS ogni secondo (in ricarica è sincronizzato al blink ON)
-    if (!chargingBlinkMode && (millis() - lastBmsPollReq >= 1000)) {
+    // 3. Interrogazione BMS ogni 500 ms (alterna 0x03 e 0x04 -> ciascuno aggiornato ogni 1 s)
+    if (millis() - lastBmsPollReq >= 500) {
         lastBmsPollReq = millis();
         sendJbdPollRequest();
     }
@@ -582,11 +730,14 @@ void loop() {
             escRegistered = false;
             startNormalTWAI();
         } else {
-            Serial.printf("[HEARTBEAT] ESC %s | RX: %u | TX_Err: %u | Pack: %.2fV | SoC: %u%% | T: %.1fC\n",
-                          escRegistered ? "✅ AGGANCIATO" : "⏳ In attesa...",
-                          totalPacketsReceived, stat.tx_error_counter,
-                          bmsData.packVoltageMv * 0.001f, bmsData.socPercent,
-                          bmsData.tempMaxCentiC * 0.01f);
+            Serial.printf("[HEARTBEAT] ESC:%s | BMS:%s | Pack:%.2fV | I:%.2fA | SoC:%u%% | dCelle:%umV | LED:%s\n",
+                          escRegistered ? "OK" : "WAIT",
+                          bmsData.validData ? "OK" : "NO",
+                          bmsData.packVoltageMv * 0.001f,
+                          bmsData.currentMa * 0.001f,
+                          bmsData.socPercent,
+                          bmsData.cellDeltaMv,
+                          ledModeName(computeLedStatusMode()));
         }
     }
 }
