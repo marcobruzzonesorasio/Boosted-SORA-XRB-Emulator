@@ -1,14 +1,14 @@
 # BOOSTED SORA 0.2 — DIY XR Battery (XRB) Emulator & Custom PCB
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Status: Bench Tested / Experimental](https://img.shields.io/badge/Status-Bench%20Tested%20(Work%20in%20Progress)-blue.svg)]()
+[![Status: Early Road Test / Experimental](https://img.shields.io/badge/Status-Early%20Road%20Test%20(Work%20in%20Progress)-blue.svg)]()
 
 This repository shares the hardware files, schematics, and ESP32-S3 firmware from an amateur restoration project of a dead **Boosted Mini X** Extended Range (XR) battery pack.
 
 Instead of repairing the stock BMS board (which was unrecoverable), the original 13S2P pack was paired with a standard **JBD Smart BMS (`SP14S004`)**, a **Seeed Studio XIAO ESP32-S3**, an **SN65HVD230 (`MCU-230`)** CAN transceiver, and a custom **`65 × 56 mm`** carrier PCB (**`BOOSTED - SORA 0.2`**) with 3× `PC817` optocouplers to preserve galvanic isolation between `B-` and `C-`.
 
 > **Current Status & Disclaimer (Important):**
-> This project is **experimental and work-in-progress**. At the moment it has **only been tested on the bench with the wheels off the ground** — it has **not yet been road-tested** even for 100 meters. Real-world riding, sustained loads, regenerative braking under weight, and long-term reliability still need to be verified. Use any files or code here at your own risk.
+> This project is **experimental and work-in-progress**. The `SORA 0.2 + JBD` prototype has now completed its **first ~10 km of road riding** on a Mini X without cutouts or obvious issues — however, this is still very early testing, not a validated replacement. Long-term reliability, heavy sustained loads, and harsh conditions remain untested. Use any files or code here at your own risk.
 
 ---
 
@@ -18,7 +18,7 @@ A heartfelt and sincere thank you to **David Wang** from **XR General Hospital**
 
 Without access to a working original XR battery here in Italy, the project had stalled: the ESC was identifying our pack as a `Standard Range` battery (`v.2.228.0.0`) and cutting power after about half a second of throttle. David kindly and promptly captured and shared a raw CAN trace from a real Boosted XR battery (`v2.5.1`). Analyzing his trace made it possible to understand the missing power-limit frames (`0x23417` / `0x13417`), the real meaning of `0x33448`, the NTC temperature frame (`0x33446`), and the exact order of the extended identity response (`0x25415` → `0x05415` → `0x15415`).
 
-Everything that is working on the bench today is largely thanks to his help and generosity toward the community.
+Everything that is working today is largely thanks to his help and generosity toward the community.
 
 ---
 
@@ -32,9 +32,14 @@ Everything that is working on the bench today is largely thanks to his help and 
      - `U1` / `U2`: isolated 9600-baud UART TX/RX to the JBD BMS.
      - `U3`: driven fixed `HIGH` from `D3 (GPIO4)` while the MCU is powered to enable the `BMS_RX` pull-up (through a 20 kΩ resistor clamped to ~3.3 V with a Zener diode on the `B-` side) and avoid standby drain when off.
      - Status `LED1`: moved off the `BMS_RX` node onto `D4 (GPIO5)` (on the `C-` side, via a 220–330 Ω resistor) so the JBD's internal `BMS_RX` pull-up cannot cause faint ghost glow when the board is off. It stays off until the ESC registers, turns solid green when registered, blinks slowly during charging (`< 100%`), blinks faster at `100%` while cell delta is still above 20 mV, and returns solid green once balanced.
-3. **Bench Testing on Mini X (`ESC v2.3.3`)**:
-   - After updating the emulator sketch (`v0.6.4`) using David Wang's CAN trace, the ESC recognizes the pack in the BlastOff app as **`Extended Range` (`v.2.5.1.0`)**, pairs with the remote, updates the battery percentage and remote LEDs from the JBD BMS, reads real per-cell voltages (`0x04`) and NTC temperatures, and spins both wheels continuously on the bench without cutouts or CAN bus errors.
-   - **Next step**: closing the enclosure and starting cautious, gradual real-world road tests.
+3. **Early Road Testing on Mini X (`ESC v2.3.3`) & Known Limitations**:
+   - With firmware `v0.6.4`, the ESC recognizes the pack in BlastOff as **`Extended Range` (`v.2.5.1.0`)**, pairs with the remote, reads real per-cell voltages (`0x04`) and NTC temperatures, and completed **~10 km of road riding** smoothly with normal throttle/motor response.
+   - **Honest limitations of `SORA 0.2 + JBD`** (why this is still just a personal DIY workaround, not a polished drop-in replacement):
+     - The JBD's physical `SW` port proved inconsistent in practice (discharge MOSFET occasionally turning on or staying on unexpectedly), so the board is currently turned on/off via the Xiaoxiang app with the physical switch function disabled.
+     - The combined thickness of the JBD BMS + carrier board required removing the inner bottom battery cover, shaving the housing ribs, and adding a rubber gasket to keep moisture out.
+     - To keep a ~52 V (~4.0 V/cell) charge ceiling for regenerative braking margin without fighting the JBD cutoff, external series diodes are needed on the charger.
+     - Missing OEM conveniences: CAN charging flag for the app, remote-triggered shutdown, momentary power button, and the 5 yellow SoC LEDs on the chassis.
+   - **Next direction (`SORA 0.3` exploration)**: We are starting to study a single-board replacement PCB based on the open-hardware [Libre Solar BMS C1](https://github.com/LibreSolar/bms-c1) (`TI BQ76952`, high-side MOSFET switching) paired with an `ESP32-S3`, shaped like the stock Boosted XR BMS (`101103-4`, `154 × 74/64 mm`) to keep the original enclosure, momentary button, and LEDs intact.
 
 ---
 
