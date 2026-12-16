@@ -52,7 +52,11 @@ Everything that is working today is largely thanks to his help and generosity to
 | <img src="docs/images/blastoff_esc_status.png" alt="Earlier BlastOff screenshot showing Standard Range" width="260"/> | <img src="docs/images/blastoff_xrb_v251_working.png" alt="Current BlastOff screenshot showing Extended Range v2.5.1.0" width="260"/> |
 
 ### Bench Video
-- [Watch / download short bench test video (`docs/media/mini_x_working_demo.mp4`)](docs/media/mini_x_working_demo.mp4)
+<p align="center">
+  <img src="docs/images/mini_x_bench_demo.gif" alt="Bench test preview: Mini X wheels spinning with SORA 0.2" width="280"/>
+</p>
+
+- [Download full 33 s video with audio (`docs/media/mini_x_working_demo.mp4`)](docs/media/mini_x_working_demo.mp4)
 
 ---
 
