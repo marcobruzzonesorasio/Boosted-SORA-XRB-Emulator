@@ -1,7 +1,18 @@
+# macOS
 .DS_Store
+._*
+
+# Build / IDE / temp
 *.bak
 *.tmp
 *.log
 build/
 .vscode/
 .pio/
+
+# KiCad local caches, backups & lock files
+*-backups/
+*.kicad_prl
+fp-info-cache
+*.lck
+~*.kicad_*

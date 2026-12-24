@@ -1,0 +1,32 @@
+#VRML V2.0 utf8
+# Bourns CSS2H-5930 5930 Kelvin Metal Strip Shunt (15.0 x 7.75 x 1.0 mm)
+Transform {
+  translation 0 0 0.19685
+  children [
+    # Center manganin resistance alloy strip (dark metallic bronze/grey)
+    Shape {
+      appearance Appearance { material Material { diffuseColor 0.42 0.36 0.30 specularColor 0.7 0.65 0.6 shininess 0.7 } }
+      geometry Box { size 2.59843 3.05118 0.33465 }
+    }
+    # Left tinned-copper terminal
+    Transform {
+      translation -2.12598 0 0
+      children [
+        Shape {
+          appearance Appearance { material Material { diffuseColor 0.80 0.82 0.85 specularColor 0.95 0.95 0.95 shininess 0.85 } }
+          geometry Box { size 1.65354 3.05118 0.39370 }
+        }
+      ]
+    }
+    # Right tinned-copper terminal
+    Transform {
+      translation 2.12598 0 0
+      children [
+        Shape {
+          appearance Appearance { material Material { diffuseColor 0.80 0.82 0.85 specularColor 0.95 0.95 0.95 shininess 0.85 } }
+          geometry Box { size 1.65354 3.05118 0.39370 }
+        }
+      ]
+    }
+  ]
+}

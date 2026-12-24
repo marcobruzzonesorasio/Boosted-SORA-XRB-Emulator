@@ -1,0 +1,54 @@
+# BOOSTED SORA 0.3 — Specifica di Architettura (Base Libre Solar BMS C1)
+
+## 1. Obiettivo e Filosofia di Progetto
+Realizzare una scheda BMS sostitutiva **all-in-one** con la stessa forma della scheda originale Boosted XR (`101103-4`), mantenendo **intatto il core di potenza e protezione** del progetto open-hardware **[Libre Solar BMS C1](https://github.com/LibreSolar/bms-c1)** (`v0.3.3`, licenza **CERN-OHL-W-2.0**, file sorgenti **KiCad 9.0**), per potersi appoggiare ai test già svolti da Libre Solar.
+
+> **Nota sulla licenza:** derivando da `LibreSolar/bms-c1`, gli schemi e il PCB di `SORA 0.3` andranno rilasciati sotto licenza **CERN-OHL-W-2.0** con attribuzione a Libre Solar (Martin Jäger).
+
+> **Nota di sicurezza (fusibile principale):** esattamente come `LibreSolar/bms-c1`, `SORA 0.3` **non** integra il fusibile di potenza sul PCB. È obbligatorio installare un **fusibile esterno in linea su `B+` (`50–60 A`, `≥ 60 V DC`)** il più vicino possibile al terminale positivo del pacco celle.
+
+---
+
+## 2. Mappa dei 5 Fogli KiCad di `SORA 0.3` (rev `0.3.3` — Production Ready)
+Il riferimento completo (incluse librerie Espressif e Libre Solar) è clonato in:
+- `SORA_0.3/reference/bms-c1/kicad/bms-c1.kicad_pro` (da aprire con **KiCad 9**)
+- `SORA_0.3/reference/bms-firmware/` (riferimento per i registri di configurazione del `BQ76952`)
+- **Pacchetto pronto per preventivo PCBA:** `SORA_0.3/production/` (Gerber+Drill `.zip`, BOM JLCPCB & Turnkey, CPL JLCPCB & Standard, `ISTRUZIONI_ORDINE_PCBA.md`).
+
+| Foglio KiCad | Stato in `SORA 0.3` (`rev 0.3.3`) | Note |
+| :--- | :---: | :--- |
+| **`bq76952.kicad_sch`** | **Adattato (`13S` + BOM in-stock)** | Front-end TI `BQ76952`, filtri RC `VC0..VC16` (`13S` con `VC13..VC15` chiusi su `C12+` tramite le rispettive resistenze `20 Ω` come da datasheet TI), `REGIN/1/2/18`, `TS1/2/3`, `BAT/PACK/LD`, `PDSG`, `ALERT`, `WAKE`/`BTN_LOW`. `Q1` aggiornato a `IRFL110TRPBF` (`C142548`), `S1` a `TL3305AF260QG` (`C2886902`, `h = 3.8 mm`). **Nota firmware obbligatoria:** disabilitare *LD Load Detect Recovery* (poiché `LD` monitora `CHG_IN+` per sveglia caricatore) e limitare `Cell Balance Max Cells` a `3–4` / `Max Chip Temp = 75 °C`. |
+| **`power-part.kicad_sch`** | **Adattato (`4 MOSFET` + Fix sicurezza `13S`)** | Stesso schema high-side con **4 MOSFET `IPT012N08N5`** (2 CHG + 2 DSG). **Upgrade sicurezza `rev 0.3.3`:** TVS `D12` calibrato su `13S` (**`SMCJ58A`**, `C357975`), banco basso profilo `2s3p` **6× `4.7 µF 100 V X7R 1812`** (`C56..C61`, `C784101`) + resistore smorzamento **`R78 = 0.1 Ω 1 W 1206`** (`C2903496`, mantiene il picco SCD `< 80 V`!), shunt Kelvin **`R45 = 200 µΩ 10 W`** (`WSLP5931L2000FEA`, `C413492`, -33% calore e in stock JLCPCB), pre-scarica **`R63 = 30 Ω 25 W`** (`PWR163S-25-30R0FE`, `C4252507`, timeout `≤ 300 ms`), diodo ricircolo `D22 = MURS360T3G-FS` (`C7436549`). |
+| **`power_supply.kicad_sch`** | **Invariato (`L2` in-stock + via `0.30 mm`)** | Buck sincrono TI `LMR38010` (`C3192337`, fino a 80 V, 1 A) con pin `EN` per spegnimento reale (`< 1 µA`), layout compatto stile datasheet TI (`SW` poligono `F.Cu`, `VIN` corto, `FB` isolato), induttore `L2 = PRS8040-220MT` (`22 µH`, `2.2 A`, `8×8×4 mm`, `C96163`), 6 via termici sotto `U3` portati a `0.30 mm` (zero micro-drill su 2 oz). |
+| **`esp32-s3.kicad_sch`** | **Adattato (`ESP32-S3-MINI-1-N8`)** | **`ESP32-S3-MINI-1-N8`** (`C2913206`, antenna BLE/Wi-Fi integrata a filo bordo sinistro con keep-out rame su tutti e 4 i layer). `SN65HVD230` (CAN, `C12084` Preferred) e USB-C nativo mantenuti; `S2` (`RST`) e `S3` (`BOOT`) convertiti in **2 coppie di piazzole SMD** (`SolderJumper`) di emergenza. |
+| **`sora-0.3.kicad_sch`** (Root) | **Adattato (Fix `D25`/`U6` + BOM pulita)** | Pad potenza a saldare doppia faccia (`B+`, `B-`, `P+`, `P-`, `CHG_IN+`, `CHG_IN-`) con **gap `4.0 mm`**, **3 asole fresate `1.0 mm`** e marcati `Exclude from BOM/POS`. **Upgrade `rev 0.3.3`:** diodo carica **`D25 = MURS320-13-F`** (`C95637`, silicio ultra-fast `I_R < 5 µA` anti falso `CHG_DETECT` a caldo!), LDO USB **`U6 = TPMIC5219-3.6YM5`** (`3.6 V`, `500 mA`, `C18212652`) + Schottky Basic **`D27 = B5819W`** (`C8598`) per garantire `+3V3 = 3.25 V` stabili anche da sola USB-C. `J4` CAN a 2 piazzole SMD (`CAN_H`, `CAN_L`), `LED1` RGB 3528 (`S6-3528RGBTA`, `C2843672`), 5 LED SoC rosa (`GL0603UP01`, `C51933299`), `J1` (`SM20B-SRSS-TB`, `C160415`), `J3` (`USB4105-GF-A-120`, `C5184243`). |
+
+---
+
+## 3. Vincoli Meccanici, Termici e Fabbricazione (`101103-4` — `B2XR P101719-A`)
+- **Dimensioni:** lunghezza **`154.0 mm`**, larghezza superiore **`74.0 mm`**, larghezza inferiore **`64.0 mm`**; 4 fori vite `H1..H4` (`M4`, Ø `4.3 mm`) + 2 asole centrali rettangolari.
+- **Spessore componenti:** tutti i `172` componenti SMD sono **100% lato TOP** e basso profilo **`≤ 4.0 mm`** (`L2` `8040` = `4.0 mm`, `S1` = `3.8 mm`).
+- **Stackup PCB (4 layer, `1.6 mm`, min pista `0.20 mm`, min foro `0.30 mm`):**
+  - Target ideale: **`2 oz` (`70 µm`) su tutti e 4 i layer** (a `35 A` continui in box chiuso `45 °C`: `MOSFET Tj = 86 °C` senza pad, **`65 °C`** con pad termico verso lo chassis esterno).
+  - Opzione economica validata: **`2 oz` esterni / `1 oz` interni** + **pad termico siliconico isolante `1.5–2.0 mm` (`k = 3–6 W/m·K`)** tra `B.Cu` (zona potenza) e il guscio esterno (`MOSFET Tj = 70 °C` @ `35 A` continui). *Vietato lo stackup `1 oz` (`Tj = 173 °C`).*
+  - **Via-in-pad (POFV):** richiesto sotto i 4 MOSFET `Q2/Q3/Q6/Q7`.
+- **Da verificare fisicamente prima dell'ordine PCB definitivo:**
+  - Passo effettivo del connettore balance originale (`1.0 mm` JST SH vs `1.25 mm`) con calibro sulla `101103-4`.
+  - Altezza attuatore pulsante `S1` (`3.8 mm`) rispetto al gommino dello chassis XR.
+
+---
+
+## 4. Assegnazione Pin Reale — `ESP32-S3-MINI-1-N8` (verificata da netlist `rev 0.3.3`)
+
+| Funzione | Segnale `SORA 0.3` | GPIO `ESP32-S3` | Pin Modulo | Note |
+| :--- | :--- | :---: | :---: | :--- |
+| **Rilevamento Caricatore** | `/CHG_DETECT` | `GPIO1` (`ADC1_CH0`) | `5` | Partitore `100k/5.1k` + Zener `3.3V` (`2.64 V` @ `54.4 V`) |
+| **Alert `BQ76952`** | `/BQ76952/ALERT` | `GPIO2` | `6` | Interrupt guasti/eventi hardware |
+| **CAN TX / RX / STB** (`SN65HVD230`) | `CAN_TX` / `CAN_RX` / `CAN_STB` | `GPIO4` / `GPIO5` / `GPIO6` | `8` / `9` / `10` | TWAI 250 kbps 29-bit; `CAN_STB` `LOW` in marcia |
+| **Pulsante momentaneo** (`S1`) | `/BTN_LOW` | `GPIO7` | `11` | 1 click ON/OFF, 5 click pairing, breve SoC |
+| **I²C SDA / SCL** (`BQ76952`) | `/I2C_SDA` / `/I2C_SCL` | `GPIO8` / `GPIO9` | `12` / `13` | Pull-up `2.2 kΩ`, CRC-8 |
+| **LED RGB Principale** (`LED1`) | `LED_RED`, `LED_GREEN`, `LED_BLUE` | `GPIO10`, `GPIO11`, `GPIO12` | `14`, `15`, `16` | `R22 = 330 Ω`, `R23 = 100 Ω`, `R72 = 100 Ω` |
+| **5 LED SoC Rosa** (`LED4..LED8`) | `SOC_LED1..5` | `GPIO13`, `GPIO14`, `GPIO17`, `GPIO18`, `GPIO21` | `17, 18, 21, 22, 25` | `R73..R77 = 100 Ω` (`~3–5 mA`, PWM) |
+| **USB nativo** (`J3`) | `USB_D-` / `USB_D+` | `GPIO19` / `GPIO20` | `23` / `24` | Flash/debug diretto (massa su `BAT-`, usare laptop a batteria o isolatore USB!) |
+| **UART0 Debug** | `/UART_TX` / `/UART_RX` | `GPIO43` / `GPIO44` | `39` / `40` | Riservati debug seriale |
+| **Recovery di emergenza** | `NRST` / `BOOT` | `EN` / `GPIO0` | `45` / `4` | Piazzole SMD `S2` (`RST`) e `S3` (`BOOT`) |
