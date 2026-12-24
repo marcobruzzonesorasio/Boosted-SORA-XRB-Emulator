@@ -1,8 +1,12 @@
 # BOOSTED SORA — DIY Boosted Board XR Battery (XRB) Emulator & Open-Hardware Replacement BMS
 
+[![GitHub Repository](https://img.shields.io/badge/GitHub-Repository-181717?logo=github)](https://github.com/marcobruzzonesorasio/Boosted-SORA-XRB-Emulator)
+[![Release v0.6.4](https://img.shields.io/badge/Release-v0.6.4%20(SORA%200.2)-brightgreen?logo=github)](https://github.com/marcobruzzonesorasio/Boosted-SORA-XRB-Emulator/releases)
 [![License: MIT (SORA 0.2 & Firmware)](https://img.shields.io/badge/SORA%200.2%20%26%20FW-MIT-green.svg)](LICENSE)
 [![License: CERN-OHL-W-2.0 (SORA 0.3 Hardware)](https://img.shields.io/badge/SORA%200.3%20HW-CERN--OHL--W--2.0-orange.svg)](hardware/SORA_0.3/LICENSE-CERN-OHL-W-2.0)
 [![Status: Experimental / Work in Progress](https://img.shields.io/badge/Status-Experimental%20(Work%20in%20Progress)-blue.svg)]()
+
+> **Source Code & Files on GitHub:** [github.com/marcobruzzonesorasio/Boosted-SORA-XRB-Emulator](https://github.com/marcobruzzonesorasio/Boosted-SORA-XRB-Emulator) · **Download Release:** [v0.6.4 (`SORA 0.2`)](https://github.com/marcobruzzonesorasio/Boosted-SORA-XRB-Emulator/releases) · **Feedback / Issues:** [GitHub Issues](https://github.com/marcobruzzonesorasio/Boosted-SORA-XRB-Emulator/issues)
 
 This repository documents an amateur open-hardware restoration project for a dead **Boosted Board Extended Range (XR / XRB)** 13S2P battery pack (`101103-4`, originally from a **Boosted Mini X**, compatible with the Boosted V2 / Plus / Stealth / Mini X CAN bus protocol).
 
