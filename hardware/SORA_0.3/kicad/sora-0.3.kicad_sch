@@ -6,8 +6,8 @@
 	(paper "A4")
 	(title_block
 		(title "BOOSTED SORA 0.3 — 13S XR BMS")
-		(date "2026-12-24")
-		(rev "0.3.3")
+		(date "2026-12-27")
+		(rev "0.3.4")
 		(company "Marco Bruzzone Sorasio")
 		(comment 1 "Repo: github.com/marcobruzzonesorasio/Boosted-SORA-XRB-Emulator")
 		(comment 2 "Based on Libre Solar BMS C1 v0.3.3 (Martin Jäger, libre.solar)")
@@ -10735,7 +10735,7 @@
 		)
 		(uuid "17d1092e-70f0-4c1b-ba49-c86bbcef29c3")
 	)
-	(text "BOOSTED SORA 0.3 (rev 0.3.3)\nAuthor: Marco Bruzzone Sorasio\nBased on Libre Solar BMS C1\nLicense: CERN-OHL-W-2.0"
+	(text "BOOSTED SORA 0.3 (rev 0.3.4)\nAuthor: Marco Bruzzone Sorasio\nBased on Libre Solar BMS C1\nLicense: CERN-OHL-W-2.0"
 		(exclude_from_sim no)
 		(at 32.0 34.0 0)
 		(effects

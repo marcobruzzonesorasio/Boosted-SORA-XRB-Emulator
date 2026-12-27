@@ -1,4 +1,4 @@
-# Istruzioni Ordine Prototipo PCBA — BOOSTED SORA 0.3 (`rev 0.3.3`)
+# Istruzioni Ordine Prototipo PCBA — BOOSTED SORA 0.3 (`rev 0.3.4`)
 
 Tutti i file in questa cartella sono già **verificati con KiCad 9 (`0` errori DRC, `0` pad sconnessi, `0` errori di parità schema/PCB)** e **100% dei 64 codici LCSC (172 componenti SMD, tutti lato TOP) è verificato in stock live su JLCPCB**.
 
@@ -8,34 +8,34 @@ Tutti i file in questa cartella sono già **verificati con KiCad 9 (`0` errori D
 
 | File | Quando usarlo |
 | :--- | :--- |
-| **`SORA_0.3_rev0.3.3_Gerbers_Drill.zip`** | **Carica per primo** su JLCPCB, PCBWay o NextPCB (10 layer Protel + foratura separata `PTH.drl` / `NPTH.drl`). |
-| **`SORA_0.3_rev0.3.3_BOM_JLCPCB.csv`** | **BOM per JLCPCB** (`64` righe uniche: `22` Basic `$0`, `4` Preferred `$0`, `38` Extended; costo puro componenti **`~$40.28/scheda`**). |
-| **`SORA_0.3_rev0.3.3_CPL_JLCPCB.csv`** | **Pick & Place per JLCPCB** (`172` componenti solo lato `Top`, con correzioni di rotazione standard KiCad→JLCPCB). |
-| **`SORA_0.3_rev0.3.3_BOM_Full_Turnkey.csv`** | BOM estesa con `Manufacturer`, `MPN`, `LCSC`, prezzi unitari — ideale per **PCBWay / NextPCB** o archivio. |
-| **`SORA_0.3_rev0.3.3_CPL_Standard_KiCad.csv`** | Coordinate Pick & Place native KiCad (senza offset JLCPCB) — ideale per **PCBWay / Eurocircuits**. |
+| **`SORA_0.3_rev0.3.4_Gerbers_Drill.zip`** | **Carica per primo** su JLCPCB, PCBWay o NextPCB (10 layer Protel + foratura separata `PTH.drl` / `NPTH.drl`). |
+| **`SORA_0.3_rev0.3.4_BOM_JLCPCB.csv`** | **BOM per JLCPCB** (`64` righe uniche: `22` Basic `$0`, `4` Preferred `$0`, `38` Extended; costo puro componenti **`~$40.28/scheda`**). |
+| **`SORA_0.3_rev0.3.4_CPL_JLCPCB.csv`** | **Pick & Place per JLCPCB** (`172` componenti solo lato `Top`, con correzioni di rotazione standard KiCad→JLCPCB). |
+| **`SORA_0.3_rev0.3.4_BOM_Full_Turnkey.csv`** | BOM estesa con `Manufacturer`, `MPN`, `LCSC`, prezzi unitari — ideale per **PCBWay / NextPCB** o archivio. |
+| **`SORA_0.3_rev0.3.4_CPL_Standard_KiCad.csv`** | Coordinate Pick & Place native KiCad (senza offset JLCPCB) — ideale per **PCBWay / Eurocircuits**. |
 
 ---
 
 ## 2. Configurazione passo-passo su JLCPCB
 
-1. Vai su **[jlcpcb.com](https://jlcpcb.com)** → trascina **`SORA_0.3_rev0.3.3_Gerbers_Drill.zip`** (*Add Gerber file*).
+1. Vai su **[jlcpcb.com](https://jlcpcb.com)** → trascina **`SORA_0.3_rev0.3.4_Gerbers_Drill.zip`** (*Add Gerber file*).
 2. Verifica che rilevi **`4 Layers`** e dimensioni **`74 × 154 mm`**.
 3. Imposta i parametri PCB:
    - **PCB Qty:** `5` *(minimo)*
    - **PCB Thickness:** `1.6 mm`
    - **Outer Copper Weight:** **`2 oz`** *(OBBLIGATORIO — mai `1 oz`!)*
    - **Inner Copper Weight:** **`2 oz`** *(ideale)* oppure **`1 oz`** *(più economico: sicuro a `70 °C` @ 35 A abbinato al pad termico siliconico verso il guscio esterno!)*
-   - **Via Covering:** **`Epoxy Filled & Capped (POFV)`** *(per i 42 via nei pad drain dei 4 MOSFET `Q2/Q3/Q6/Q7`)*.
-     > **Trucco risparmio:** su 4-layer il POFV si paga extra (`~$40–55`), mentre su **6-layer è incluso gratis**. Prima di pagare puoi provare un preventivo rapido con la stessa scheda per confrontare `4L + POFV` vs `4L (2/1/1/2 oz) + POFV`. Tutti i fori sulla scheda sono ora **`≥ 0.30 mm`** e le piste **`≥ 0.20 mm`** → nessun sovrapprezzo micro-drill!
+   - **Via Covering:** **`Plugged`** *(preferito)* oppure **`Tented`** *(standard/gratuito)*.
+     > **Nota importante:** il footprint dei 4 MOSFET (`Infineon_PG-HSOF-8-1_ThermalVias`) ha già i `42` bollini di pasta saldante (`F.Paste`) sfalsati a scacchiera tra i fori da `0.30 mm` e `B.Mask` chiusa sul retro → **non serve `Epoxy Filled & Capped` (POFV)** su 4-layer! Tutti i fori sulla scheda sono **`≥ 0.30 mm`** e le piste **`≥ 0.20 mm`** → nessun sovrapprezzo micro-drill!
    - **Surface Finish:** **`ENIG-RoHS`** *(oro chimico: planarità ottimale per `BQ76952` passo 0.5 mm e `ESP32-S3-MINI-1` LGA)*.
 4. Attiva **`PCB Assembly`**:
-   - **PCBA Type:** `Standard` *(si seleziona in automatico con `2 oz` / `ENIG` / `POFV`)*
+   - **PCBA Type:** `Standard` *(si seleziona in automatico con `2 oz` / `ENIG`)*
    - **Assembly Side:** **`Top Side`** *(100% dei 172 componenti è su Top!)*
    - **PCBA Qty:** **`2`** *(assembli 2 prototipi e tieni 3 PCB nudi di riserva)*
    - **Confirm Parts Placement:** **`Yes`** *(FONDAMENTALE!)*
 5. Clicca **Next** e carica:
-   - **BOM File:** `SORA_0.3_rev0.3.3_BOM_JLCPCB.csv`
-   - **CPL File:** `SORA_0.3_rev0.3.3_CPL_JLCPCB.csv`
+   - **BOM File:** `SORA_0.3_rev0.3.4_BOM_JLCPCB.csv`
+   - **CPL File:** `SORA_0.3_rev0.3.4_CPL_JLCPCB.csv`
 6. Nella schermata **Component Selection**:
    - Controlla che tutte le 64 righe siano abbinate e disponibili a stock (se un singolo codice fosse temporaneamente esaurito, JLCPCB ti propone subito un equivalente pin-to-pin).
 
