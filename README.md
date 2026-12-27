@@ -61,7 +61,7 @@ A single-board replacement BMS shaped like the stock `101103-4` (`154 × 74/64 m
   - **Impedora `0.37.0`:** **`Nothing to fix or check`** (`0` fails/warnings across the embedded `2 oz` ENIG stackup and JLCPCB/PCBWay/AISLER 4-layer stackups).
   - **2 oz DFM & IPC-2221B:** min track `0.20 mm` (`> 0.16 mm` JLCPCB `2 oz` limit), min drill `0.30 mm`, fine-pitch pad gaps `≥ 0.175 mm`, HV power pads `P1..P6` spaced `≥ 8.7 mm` with 3 milled `1.0 mm` slots.
   - **2D Electro-Thermal Simulation (sealed `45 °C` cavity):** estimates `MOSFET Tj ≈ 86 °C` @ `35 A` continuous without pad, dropping to **`~65 °C`** (`~70 °C` on `2/1/1/2 oz`) with an insulating `1.5–2.0 mm` silicone thermal pad against the outer shell (never against the cells).
-  - *Still to verify physically with caliper before ordering:* stock `J1` balance connector pitch (`1.00 mm` vs `1.25 mm`) and `S1` actuator height (`3.8 mm`).
+  - **Balance header `J1` verified:** `1.00 mm` pitch JST SH (`SM20B-SRSS-TB`), 20/20 pinout and 3× isolated `10 kΩ` pack NTCs confirmed against high-resolution [`lle/boostedBattery`](https://github.com/lle/boostedBattery) teardown photos *(only `S1` `3.8 mm` button actuator height vs. enclosure rubber boot remains to be verified physically)*.
 
 | Top View (172 SMD parts, `≤ 4.0 mm`) | Bottom View (`B.Cu` GND plane, stitching & isolation slots) |
 | :---: | :---: |
@@ -71,7 +71,8 @@ A single-board replacement BMS shaped like the stock `101103-4` (`154 × 74/64 m
 
 ## Available Files
 
-### `SORA 0.2` (`firmware/`, `hardware/`, `docs/` — MIT License)
+### CAN Protocol & `SORA 0.2` (`firmware/`, `hardware/`, `docs/` — MIT License)
+- [`docs/Boosted_XRB_v251_CAN_Reference.md`](docs/Boosted_XRB_v251_CAN_Reference.md) — **Updated Boosted XRB `v2.5.1` CAN Message Table** (decoded power/current limits `0x23417`/`0x13417`/`0x33448`, NTC temp `0x33446`, identity order, and diff vs. `BoostedBreak`).
 - [`firmware/Boosted_XRB_Battery_Emulator/Boosted_XRB_Battery_Emulator.ino`](firmware/Boosted_XRB_Battery_Emulator/Boosted_XRB_Battery_Emulator.ino) — ESP32-S3 XRB `v2.5.1` CAN emulator (`v0.6.4`).
 - [`firmware/Boosted_Hardware_Diagnostics_Sniffer/Boosted_Hardware_Diagnostics_Sniffer.ino`](firmware/Boosted_Hardware_Diagnostics_Sniffer/Boosted_Hardware_Diagnostics_Sniffer.ino) — Bench diagnostics sketch (`v0.6.4`).
 - [`xrb_trace_20261208_225830_relabeled.csv`](xrb_trace_20261208_225830_relabeled.csv) — Real Boosted XR (`v2.5.1`) CAN trace.
@@ -90,6 +91,7 @@ A single-board replacement BMS shaped like the stock `101103-4` (`154 × 74/64 m
 
 - **Martin Jäger & Libre Solar** — [`LibreSolar/bms-c1`](https://github.com/LibreSolar/bms-c1) (`v0.3.3`, `CERN-OHL-W-2.0`), base `BQ76952` BMS architecture for `SORA 0.3`.
 - **David Wang (XR General Hospital)** — Real Boosted XRB `v2.5.1` CAN bus trace capture.
+- **`lle`** — [`lle/boostedBattery`](https://github.com/lle/boostedBattery), stock Boosted XR PCB teardown photos, 20-pin balance connector testpoints, and debug UART logs.
 - **Robert Scullin** — [`beambreak`](https://github.com/rscullin/beambreak)
 - **Alexander Krysl (`axkrysl47`)** — [`BoostedBreak`](https://github.com/axkrysl47/BoostedBreak)
 - **Author:** Marco Bruzzone Sorasio (`marco.sorasio@gmail.com`)
