@@ -10,6 +10,10 @@
 
 Amateur open-hardware restoration project for a dead **Boosted Board Extended Range (XR / XRB)** 13S2P battery pack (`101103-4`, Boosted Mini X / V2 / Plus / Stealth CAN protocol).
 
+| `SORA 0.3` (`rev 0.3.4`) — 4-Layer `2 oz` Replacement BMS *(Pre-Prototype CAD)* | 2D Electro-Thermal Simulation *(Sealed XR Cavity, `35 A` / `50 A` / Charge)* |
+| :---: | :---: |
+| <img src="docs/images/sora03_pcb_3d_iso.png" width="420" alt="BOOSTED SORA 0.3 rev 0.3.4 low-profile 3D isometric PCB view with BQ76952 and ESP32-S3-MINI-1"/> | <img src="docs/images/sora03_thermal_map.png" width="420" alt="2D electro-thermal simulation of BOOSTED SORA 0.3 BMS at 35A, 50A, and 2.2A charging in sealed enclosure"/> |
+
 The repository keeps **two parallel tracks**:
 
 1. **`BOOSTED SORA 0.2` (JBD Smart BMS + Isolated Carrier PCB + ESP32-S3)** — *Built and early road-tested (~10 km on a Mini X).* Bridges an off-the-shelf JBD `SP14S004` BMS to the Boosted ESC via CAN bus (`250 kbps`, 29-bit extended frames).
@@ -59,13 +63,9 @@ A single-board replacement BMS shaped like the stock `101103-4` (`154 × 74/64 m
   - **2D Electro-Thermal Simulation (sealed `45 °C` cavity):** estimates `MOSFET Tj ≈ 86 °C` @ `35 A` continuous without pad, dropping to **`~65 °C`** (`~70 °C` on `2/1/1/2 oz`) with an insulating `1.5–2.0 mm` silicone thermal pad against the outer shell (never against the cells).
   - *Still to verify physically with caliper before ordering:* stock `J1` balance connector pitch (`1.00 mm` vs `1.25 mm`) and `S1` actuator height (`3.8 mm`).
 
-| Top View (172 SMD parts, `≤ 4.0 mm`) | Isometric View (`154 × 74/64 mm`) |
+| Top View (172 SMD parts, `≤ 4.0 mm`) | Bottom View (`B.Cu` GND plane, stitching & isolation slots) |
 | :---: | :---: |
-| <img src="docs/images/sora03_pcb_3d_top.png" width="360" alt="BOOSTED SORA 0.3 rev 0.3.4 4-layer BMS PCB 3D top view with BQ76952 and ESP32-S3-MINI-1"/> | <img src="docs/images/sora03_pcb_3d_iso.png" width="360" alt="BOOSTED SORA 0.3 rev 0.3.4 low-profile 3D isometric PCB view"/> |
-
-| Bottom View (`B.Cu` GND plane, stitching & slots) | 2D Thermal Simulation (Sealed XR Cavity) |
-| :---: | :---: |
-| <img src="docs/images/sora03_pcb_3d_bottom.png" width="360" alt="BOOSTED SORA 0.3 rev 0.3.4 PCB 3D bottom view with power pad slots and GND stitching vias"/> | <img src="docs/images/sora03_thermal_map.png" width="360" alt="2D electro-thermal simulation of BOOSTED SORA 0.3 BMS at 35A, 50A, and 2.2A charging in sealed enclosure"/> |
+| <img src="docs/images/sora03_pcb_3d_top.png" width="340" alt="BOOSTED SORA 0.3 rev 0.3.4 4-layer BMS PCB 3D top view with BQ76952 and ESP32-S3-MINI-1"/> | <img src="docs/images/sora03_pcb_3d_bottom.png" width="340" alt="BOOSTED SORA 0.3 rev 0.3.4 PCB 3D bottom view with power pad slots and GND stitching vias"/> |
 
 ---
 
