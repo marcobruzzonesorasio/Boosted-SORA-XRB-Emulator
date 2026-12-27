@@ -2448,7 +2448,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "LibreSolar:C_1206_3216"
+		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric"
 			(at 210.82 93.98 0)
 			(effects
 				(font
@@ -2552,7 +2552,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "LibreSolar:C_1206_3216"
+		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric"
 			(at 200.66 93.98 0)
 			(effects
 				(font
@@ -2871,7 +2871,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "LibreSolar:C_1206_3216"
+		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric"
 			(at 96.52 88.9 0)
 			(effects
 				(font
@@ -3226,7 +3226,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "LibreSolar:C_1206_3216"
+		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric"
 			(at 86.36 88.9 0)
 			(effects
 				(font

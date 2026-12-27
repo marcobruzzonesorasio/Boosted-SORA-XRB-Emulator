@@ -1,6 +1,9 @@
 # Istruzioni Ordine Prototipo PCBA — BOOSTED SORA 0.3 (`rev 0.3.4`)
 
-Tutti i file in questa cartella sono già **verificati con KiCad 9 (`0` errori DRC, `0` pad sconnessi, `0` errori di parità schema/PCB)** e **100% dei 64 codici LCSC (172 componenti SMD, tutti lato TOP) è verificato in stock live su JLCPCB**.
+Tutti i file in questa cartella sono verificati con:
+- **KiCad 9 DRC:** `0` errori, `0` pad sconnessi, `0` errori di parità schema/PCB, `0` sovrapposizioni courtyard su 172 componenti SMD.
+- **Impedora `0.37.0`:** **`Nothing to fix or check`** (`0` fail, `0` check su stackup fisico 4L `2 oz` ENIG e sui profili JLCPCB `7628`/`3313`, PCBWay, AISLER).
+- **DFM `2 oz` & IPC-2221B:** piste `≥ 0.20 mm` (limite JLCPCB `2 oz`: `0.16 mm`), fori `≥ 0.30 mm`, annular ring `≥ 0.15 mm`, gap pad-to-pad fine-pitch `≥ 0.175 mm` (`U4` `0.20 mm`, `J3` `0.175 mm`), gap HV power pad `≥ 8.7 mm`, **100% dei 64 codici LCSC** verificati in stock e allineati ai footprint (inclusi `C17/C18/C22/C23` aggiornati a `1210`).
 
 ---
 
@@ -8,10 +11,12 @@ Tutti i file in questa cartella sono già **verificati con KiCad 9 (`0` errori D
 
 | File | Quando usarlo |
 | :--- | :--- |
-| **`SORA_0.3_rev0.3.4_Gerbers_Drill.zip`** | **Carica per primo** su JLCPCB, PCBWay o NextPCB (10 layer Protel + foratura separata `PTH.drl` / `NPTH.drl`). |
+| **`SORA_0.3_rev0.3.4_Gerbers_Drill.zip`** | **Carica per primo** su JLCPCB, PCBWay o NextPCB (10 layer Protel + foratura separata `PTH.drl` / `NPTH.drl` + `.gbrjob`). |
+| **`SORA_0.3_rev0.3.4_ODB++.zip`** | **Archivio industriale ODB++** — ideale per verifica DFM indipendente su **Siemens PCBflow (`pcbflow.com` / motore Valor NPI)** ed **Eurocircuits Visualizer**. |
+| **`SORA_0.3_rev0.3.4_IPC2581.zip`** | **Formato unificato IPC-2581** (fabbricazione + assemblaggio) per service industriali e tool DFM avanzati. |
 | **`SORA_0.3_rev0.3.4_BOM_JLCPCB.csv`** | **BOM per JLCPCB** (`64` righe uniche: `22` Basic `$0`, `4` Preferred `$0`, `38` Extended; costo puro componenti **`~$40.28/scheda`**). |
 | **`SORA_0.3_rev0.3.4_CPL_JLCPCB.csv`** | **Pick & Place per JLCPCB** (`172` componenti solo lato `Top`, con correzioni di rotazione standard KiCad→JLCPCB). |
-| **`SORA_0.3_rev0.3.4_BOM_Full_Turnkey.csv`** | BOM estesa con `Manufacturer`, `MPN`, `LCSC`, prezzi unitari — ideale per **PCBWay / NextPCB** o archivio. |
+| **`SORA_0.3_rev0.3.4_BOM_Full_Turnkey.csv`** | BOM estesa con `Manufacturer`, `MPN`, `LCSC`, prezzi unitari — ideale per **PCBWay / NextPCB / Siemens PCBflow SupplyFrame** o archivio. |
 | **`SORA_0.3_rev0.3.4_CPL_Standard_KiCad.csv`** | Coordinate Pick & Place native KiCad (senza offset JLCPCB) — ideale per **PCBWay / Eurocircuits**. |
 
 ---
