@@ -35,9 +35,14 @@ Tutti i file in questa cartella sono verificati con:
 
 | Parametro JLCPCB | Valore Esatto da Selezionare | Motivazione Tecnica (`SORA 0.3 rev 0.3.5`) |
 | :--- | :--- | :--- |
+| **Base Material** | **`FR-4`** | Vetronite standard multi-layer (mai Aluminum/Flex/Rogers). |
+| **Layers** | **`4`** | 4 layer rame (`F.Cu`, `In1.Cu`, `In2.Cu`, `B.Cu`) — rilevato in automatico dallo ZIP. |
+| **High Precision PCB** | **`No`** *(Standard)* | Piste `≥ 0.20 mm`, fori `≥ 0.30 mm`: nessun requisito `3 mil` / alta precisione. |
+| **Dimensions** | **`74 × 154 mm`** *(auto-rilevato `74.15 × 154.15 mm`)* | Compilato in automatico dal file `Edge_Cuts.gm1` (mezzeria taglio esattamente `74.0 × 154.0 mm`). |
+| **PCB Qty** | **`5`** | Quantità minima standard PCB (in `PCB Assembly` puoi poi scegliere di assemblare `2` o `5` schede). |
+| **Product Type** | **`Industrial/Consumer electronics`** | Standard per prototipi/elettronica consumer (**non** selezionare Automotive/Medical/Aerospace, che aggiunge costi IATF/Class 3). |
 | **Different Design** | **`1`** | Una sola scheda nell'archivio Gerber. |
-| **Delivery Format** | **`Single PCB`** | Scheda singola `74 × 154 mm` (non pannellizzata). |
-| **PCB Qty** | **`5`** | Quantità minima standard (puoi comunque assemblare solo `2` o `5` schede in PCBA). |
+| **Delivery Format** | **`Single PCB`** | Scheda singola (non pannellizzata). |
 | **PCB Thickness** | **`1.6`** (`1.6 mm`) | Spessore standard su cui sono calcolati stackup, connettori e rigidità. |
 | **PCB Color** | **`Green`** *(consigliato)* | Zero sovrapprezzo, consegna più rapida e miglior contrasto AOI con `2 oz` + `ENIG`. *(Black/Blue ok solo per estetica, possono aggiungere 1–2 giorni.)* |
 | **Silkscreen** | **`White`** | Automatico su Green / Black / Blue. |
