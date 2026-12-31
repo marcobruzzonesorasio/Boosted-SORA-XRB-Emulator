@@ -31,17 +31,50 @@ Tutti i file in questa cartella sono verificati con:
 
 1. Vai su **[jlcpcb.com](https://jlcpcb.com)** → trascina **`SORA_0.3_rev0.3.5_Gerbers_Drill.zip`** (*Add Gerber file*).
 2. Verifica che rilevi **`4 Layers`** e dimensioni **`74 × 154 mm`**.
-3. Imposta i parametri PCB:
-   - **PCB Qty:** `5` *(minimo)*
-   - **PCB Thickness:** `1.6 mm`
-   - **Outer Copper Weight:** **`2 oz`** *(OBBLIGATORIO — mai `1 oz`!)*
-   - **Inner Copper Weight:** **`2 oz`** *(ideale: `Tj = 68.3 °C` @ 35 A con pad)* oppure **`1 oz`** *(più economico: `Tj = 74.1 °C` @ 35 A con pad termico verso il guscio esterno!)*
-   - **Via Covering:** **`Plugged`** *(preferito)* oppure **`Tented`** *(standard/gratuito)*.
-     > **Nota importante:** il footprint dei 4 MOSFET (`Infineon_PG-HSOF-8-1_ThermalVias`) ha già i `42` bollini di pasta saldante (`F.Paste`) sfalsati a scacchiera tra i fori da `0.30 mm` e `B.Mask` chiusa sul retro → **non serve `Epoxy Filled & Capped` (POFV)** su 4-layer! Tutti i fori sulla scheda sono **`≥ 0.30 mm`** e le piste **`≥ 0.20 mm`** → nessun sovrapprezzo micro-drill!
-   - **Surface Finish:** **`ENIG-RoHS`** *(oro chimico: planarità ottimale per `BQ76952` passo 0.5 mm e `ESP32-S3-MINI-1` LGA)*.
+3. **Compila esattamente tutti i parametri della scheda PCB** (verificati 1:1 sui Gerber `rev 0.3.5` — `519` via `≥ 0.30/0.60 mm`, piste `≥ 0.20 mm`, `4` slot passanti PTH su `J3` USB-C):
+
+| Parametro JLCPCB | Valore Esatto da Selezionare | Motivazione Tecnica (`SORA 0.3 rev 0.3.5`) |
+| :--- | :--- | :--- |
+| **Different Design** | **`1`** | Una sola scheda nell'archivio Gerber. |
+| **Delivery Format** | **`Single PCB`** | Scheda singola `74 × 154 mm` (non pannellizzata). |
+| **PCB Qty** | **`5`** | Quantità minima standard (puoi comunque assemblare solo `2` o `5` schede in PCBA). |
+| **PCB Thickness** | **`1.6`** (`1.6 mm`) | Spessore standard su cui sono calcolati stackup, connettori e rigidità. |
+| **PCB Color** | **`Green`** *(consigliato)* | Zero sovrapprezzo, consegna più rapida e miglior contrasto AOI con `2 oz` + `ENIG`. *(Black/Blue ok solo per estetica, possono aggiungere 1–2 giorni.)* |
+| **Silkscreen** | **`White`** | Automatico su Green / Black / Blue. |
+| **Material Type** | **`FR4-Standard TG 135-140`** *(oppure **`FR-4 TG155`**)* | Standard già idoneo (`Tj = 68–74 °C` @ `35 A` con pad); `TG155` è un ottimo upgrade opzionale in linea col core `NP-155F` dello stackup KiCad. |
+| **Surface Finish** | **`ENIG-RoHS`** | **Raccomandato/obbligatorio** per la planarità di `U4 BQ76952` (TQFP-48 passo `0.5 mm`), `U5 ESP32-S3-MINI-1` (LGA) e MOSFET TOLL. |
+| **Gold Thickness** | **`1 U"`** | Spessore oro chimico standard (`1 µin`) gratuito per ENIG (`2 U"` serve solo per contatti striscianti). |
+| **High-spec Options** | **`No`** *(Standard)* | Non abbiamo micro-piste (`min = 0.20 mm`), micro-via (`min = 0.30 mm`) né BGA fine-pitch. |
+| **Outer Copper Weight** | **`2 oz`** | **OBBLIGATORIO — mai `1 oz`!** Necessario per correnti `35–50 A` e dissipazione MOSFET/shunt. |
+| **Inner Copper Weight** | **`2 oz`** *(ideale)* oppure **`1 oz`** *(economico)* | Con pad termico @ `35 A`: **`68.3 °C`** (`2 oz`) vs **`74.1 °C`** (`1 oz`). **Mai `0.5 oz`!** |
+| **Specify Layer Sequence** | **`No`** *(oppure `Yes` con ordine sotto)* | I file usano estensioni Protel standard + `.gbrjob`. Se selezioni `Yes`: **`L1 = F_Cu.gtl` → `L2 = In1_Cu.g1` → `L3 = In2_Cu.g2` → `L4 = B_Cu.gbl`**. |
+| **Specify Stackup** | **`No`** *(con `1 oz` inner: opzionale `JLC04161H-7628`)* | Nessuna linea RF/DDR a impedenza stretta (antenna `ESP32` integrata nel modulo, CAN `250 kbps`, USB-FS `12 Mbps` cortissima). Non serve usare l'**Impedance calculator**. Con `2 oz` inner JLCPCB applica automaticamente il proprio stackup 4L `2 oz`. |
+| **Via Covering** | **`Plugged`** *(se disponibile/conveniente)* oppure **`Tented`** *(standard gratuito)* | **NON serve `Epoxy Filled & Capped` (POFV)**: i 4 MOSFET `PG-HSOF-8-1` hanno già `42` bollini `F.Paste` sfalsati a scacchiera tra i via da `0.30 mm` e `B.Mask` chiusa sul retro! |
+| **Via Plating Method** | **`Standard`** | Placcatura elettrolitica standard `≥ 20 µm` (IPC-6012 Class 2); aspect ratio `1.6 / 0.3 = 5.3:1`, non serve Pulse Plating né Class 3. |
+| **Min via hole size/diameter** | **`0.3mm/(0.4/0.45mm)`** | Il via più piccolo dell'intera scheda è **`0.30 mm` foro / `0.60 mm` pad** (`519` via + thermal via MOSFET/`U3`) → fascia standard gratuita! |
+| **Board Outline Tolerance** | **`±0.2mm (Regular)`** | Tolleranza fresatura CNC standard gratuita, pienamente compatibile col vano batteria XR. |
+| **Confirm Production file** | **`Yes`** *(consigliato)* | Gli ingegneri CAM JLCPCB ti inviano l'anteprima dei file di produzione finali prima di incidere il rame (utile con `2 oz` e slot USB-C). |
+| **Mark on PCB** | **`Order Number`** | Gratuito. **NON** selezionare *Specify a location* (non c'è il segnaposto `JLCJLCJLCJLC` in serigrafia). Usa *Remove Order Number* solo se vuoi pagare per estetica. |
+| **Electrical Test** | **`Flying Probe Test Fully Test`** | Standard gratuito: verifica continuità e isolamento al 100% su tutte le `131` reti. |
+| **Gold Fingers** | **`No`** | Nessun connettore a pettine sul bordo scheda. |
+| **Castellated Holes** | **`No`** | Nessun mezzo-foro metallizzato sul perimetro. |
+| **Press-Fit Hole** | **`No`** | Nessun connettore a pressione (`H1..H4` sono semplici fori M4 da `4.3 mm`). |
+| **Edge Plating** | **`No`** | Nessuna metallizzazione laterale del bordo PCB. |
+| **Blind Slots** | **`No`** | Gli unici 4 slot ovali (`0.6×1.4 mm` e `0.6×1.7 mm`) sono i piedini schermatura **passanti** della USB-C `J3` in `PTH.drl`, non ciechi. |
+| **UL Marking** | **`No`** | Non richiesto per prototipi open-hardware. |
+| **Backdrill** | **`No`** | Usato solo su backplane GHz >10 Gbps. |
+| **Humidity Indicator Card** | **`No`** | Non necessario per prototipi assemblati subito da JLCPCB. |
+| **Advanced Options** | **`No` / Default su tutto** | Nessuna opzione speciale (no Peelable Mask, no Carbon Ink, no Countersink/Counterbore, no 4-Wire Kelvin, no Impedance Control). |
+| **PCB Remark** | *(incolla la nota qui sotto)* | Nota sintetica in inglese per il team CAM (zero ambiguità su stackup e thermal via). |
+
+   Testo consigliato per il campo **`PCB Remark`**:
+   ```text
+   4-layer BMS PCB (rev 0.3.5). Layer order: F_Cu.gtl (L1), In1_Cu.g1 (L2), In2_Cu.g2 (L3), B_Cu.gbl (L4). Separate PTH/NPTH drill files included. Thermal vias under Q2/Q3/Q6/Q7/U3 are 0.30mm with staggered checkerboard paste openings on F.Paste — standard tented/plugged OK, POFV not required.
+   ```
+
 4. Attiva **`PCB Assembly`**:
    - **PCBA Type:** `Standard` *(si seleziona in automatico con `2 oz` / `ENIG`)*
-   - **Assembly Side:** **`Top Side`** *(100% dei 173 componenti è su Top!)*
+   - **Assembly Side:** **`Top Side`** *(100% dei `173` componenti è su Top!)*
    - **PCBA Qty:** **`2`** *(o `5` se dividete i prototipi in gruppo)*
    - **Confirm Parts Placement:** **`Yes`** *(FONDAMENTALE!)*
 5. Clicca **Next** e carica:
