@@ -6,8 +6,8 @@
 	(paper "A4")
 	(title_block
 		(title "BOOSTED SORA 0.3 — 13S XR BMS")
-		(date "2026-12-27")
-		(rev "0.3.4")
+		(date "2026-12-31")
+		(rev "0.3.5")
 		(company "Marco Bruzzone Sorasio")
 		(comment 1 "Repo: github.com/marcobruzzonesorasio/Boosted-SORA-XRB-Emulator")
 		(comment 2 "Based on Libre Solar BMS C1 v0.3.3 (Martin Jäger, libre.solar)")
@@ -10461,7 +10461,7 @@
 					(pin passive line
 						(at -5.08 5.08 0)
 						(length 2.54)
-						(name "RK"
+						(name "BK"
 							(effects
 								(font
 									(size 1.27 1.27)
@@ -10479,7 +10479,7 @@
 					(pin passive line
 						(at -5.08 0 0)
 						(length 2.54)
-						(name "GK"
+						(name "RK"
 							(effects
 								(font
 									(size 1.27 1.27)
@@ -10497,7 +10497,7 @@
 					(pin passive line
 						(at -5.08 -5.08 0)
 						(length 2.54)
-						(name "BK"
+						(name "GK"
 							(effects
 								(font
 									(size 1.27 1.27)
@@ -10515,7 +10515,7 @@
 					(pin passive line
 						(at 5.08 5.08 180)
 						(length 2.54)
-						(name "RA"
+						(name "BA"
 							(effects
 								(font
 									(size 1.27 1.27)
@@ -10533,7 +10533,7 @@
 					(pin passive line
 						(at 5.08 0 180)
 						(length 2.54)
-						(name "GA"
+						(name "RA"
 							(effects
 								(font
 									(size 1.27 1.27)
@@ -10551,7 +10551,7 @@
 					(pin passive line
 						(at 5.08 -5.08 180)
 						(length 2.54)
-						(name "BA"
+						(name "GA"
 							(effects
 								(font
 									(size 1.27 1.27)
@@ -16428,12 +16428,12 @@
 	(symbol (lib_id "LibreSolar:D_Zener") (at 71.12 91.44 270) (unit 1)
 		(exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "b608cc86-8553-519c-b476-45d85466cb81")
 		(property "Reference" "D26" (at 73.66 90.44 0) (effects (font (size 1.27 1.27))))
-		(property "Value" "3.3V" (at 73.66 92.44 0) (effects (font (size 1.27 1.27))))
-		(property "Footprint" "Diode_SMD:D_SOD-323" (at 71.12 91.44 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "3.6V" (at 73.66 92.44 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "LibreSolar:D_SOD-123" (at 71.12 91.44 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Datasheet" "~" (at 71.12 91.44 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "Manufacturer" "Changjiang Electronics" (at 71.12 91.44 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "PartNumber" "BZT52C3V3S" (at 71.12 91.44 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "LCSC" "C19077437" (at 71.12 91.44 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Manufacturer" "onsemi" (at 71.12 91.44 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "PartNumber" "MMSZ4685T1G" (at 71.12 91.44 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "LCSC" "C66886" (at 71.12 91.44 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(pin "1" (uuid "6d4d75bf-52ce-535a-98cb-7aad6e7d74d3"))
 		(pin "2" (uuid "397cf672-0e9f-5390-85fb-a6671f88e1ae"))
 		(instances (project "sora-0.3" (path "/5335aa43-6e7e-459f-9425-0b3d35652705" (reference "D26") (unit 1))))
@@ -16876,10 +16876,55 @@
 	)
 	(wire
 		(pts
-			(xy 147.32 25.40) (xy 147.32 30.48)
+			(xy 147.32 25.40) (xy 147.32 27.94)
 		)
 		(stroke (width 0) (type default))
 		(uuid "7abb78b6-23fc-5c8a-8a6c-2c7fa4833c46")
+	)
+	(junction (at 147.32 27.94) (diameter 0) (color 0 0 0 0) (uuid "e79a0350-2201-4b5e-9c10-797979000010"))
+	(wire
+		(pts
+			(xy 147.32 27.94) (xy 147.32 30.48)
+		)
+		(stroke (width 0) (type default))
+		(uuid "e79a0350-2201-4b5e-9c10-797979000011")
+	)
+	(wire
+		(pts
+			(xy 147.32 27.94) (xy 154.94 27.94)
+		)
+		(stroke (width 0) (type default))
+		(uuid "e79a0350-2201-4b5e-9c10-797979000012")
+	)
+	(wire
+		(pts
+			(xy 154.94 27.94) (xy 154.94 30.48)
+		)
+		(stroke (width 0) (type default))
+		(uuid "e79a0350-2201-4b5e-9c10-797979000013")
+	)
+	(symbol (lib_id "LibreSolar:R") (at 154.94 33.02 0) (unit 1)
+		(exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "e79a0350-2201-4b5e-9c10-797979000001")
+		(property "Reference" "R79" (at 157.48 32.02 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "2.2k" (at 157.48 34.02 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "LibreSolar:R_0603_1608" (at 154.94 33.02 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "~" (at 154.94 33.02 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Remarks" "USB_3V3 bleed vs D27 reverse leakage (rev 0.3.5)" (at 154.94 33.02 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Manufacturer" "UNI-ROYAL" (at 154.94 33.02 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "PartNumber" "0603WAF2201T5E" (at 154.94 33.02 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "LCSC" "C4190" (at 154.94 33.02 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "e79a0350-2201-4b5e-9c10-797979000002"))
+		(pin "2" (uuid "e79a0350-2201-4b5e-9c10-797979000003"))
+		(instances (project "sora-0.3" (path "/5335aa43-6e7e-459f-9425-0b3d35652705" (reference "R79") (unit 1))))
+	)
+	(symbol (lib_id "power:GND") (at 154.94 35.56 0) (unit 1)
+		(exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "e79a0350-2201-4b5e-9c10-797979000004")
+		(property "Reference" "#PWR0799" (at 154.94 38.10 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "GND" (at 154.94 38.10 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 154.94 35.56 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 154.94 35.56 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "e79a0350-2201-4b5e-9c10-797979000005"))
+		(instances (project "sora-0.3" (path "/5335aa43-6e7e-459f-9425-0b3d35652705" (reference "#PWR0799") (unit 1))))
 	)
 	(symbol (lib_id "LibreSolar:C") (at 147.32 33.02 0) (unit 1)
 		(exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "17a3b6a9-4a3c-55dc-a002-9296bd269b94")
@@ -16936,7 +16981,7 @@
 	
 
 	(text "XR Balance Connector (20-pin)" (exclude_from_sim no) (at 238.76 36.83 0) (effects (font (size 1.8 1.8) (bold yes) (color 0 0 128 1)) (justify left)) (uuid "70ee42b0-ec0a-5c42-b5ed-e9f47472683d"))
-	(text "Pin 1 (left/F2) = C13+ ... Pin 20 (right/F21) = C1-\nCheck pitch: JST SH 1.00mm (19mm span)\nvs 1.25mm (23.75mm span) before ordering!" (exclude_from_sim no) (at 236.22 102.87 0) (effects (font (size 1.0 1.0) (color 0 0 128 1)) (justify left)) (uuid "f76b4763-1185-52c2-ae38-c4a7b2de8ca3"))
+	(text "Pin 1 (left/F2) = C13+ ... Pin 20 (right/F21) = C1-\nVerified JST SH 1.00mm (SM20B-SRSS-TB)\n20/20 pinout confirmed vs Boosted XR pack" (exclude_from_sim no) (at 236.22 102.87 0) (effects (font (size 1.0 1.0) (color 0 0 128 1)) (justify left)) (uuid "f76b4763-1185-52c2-ae38-c4a7b2de8ca3"))
 	(symbol (lib_id "Connector_Generic_MountingPin:Conn_01x20_MountingPin") (at 261.62 66.04 0) (unit 1)
 		(exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "646e7c13-f23a-50e2-bf06-dd4c531aa702")
 		(property "Reference" "J1" (at 265.42 41.04 0) (effects (font (size 1.27 1.27))))
@@ -17188,19 +17233,18 @@
 		(uuid "3749ab69-d9d2-5041-9b4a-5581420089f4")
 	)
 	(symbol (lib_id "LibreSolar:R") (at 144.78 149.86 90) (unit 1)
-		(exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "d6b643c9-91e8-50c0-92b1-9b749b2e1ed5")
-		(property "Reference" "R72" (at 144.78 147.86 0) (effects (font (size 1.27 1.27))))
+		(exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "94e880c1-c547-5b54-a1dc-dfe7d3a702df")
+		(property "Reference" "R23" (at 144.78 147.86 0) (effects (font (size 1.27 1.27))))
 		(property "Value" "100R" (at 144.78 151.86 0) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 144.78 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Datasheet" "~" (at 144.78 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		
-		(property "Remarks" "100R 0603 (RGB green/blue balanced)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Remarks" "100R 0603 (LED1 Pin4 Green 3.5mA)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Manufacturer" "UNI-ROYAL" (at 144.78 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "PartNumber" "0603WAF1000T5E" (at 144.78 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "LCSC" "C22775" (at 144.78 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(pin "1" (uuid "d922c0e7-b9a3-55da-a283-64349c80bdca"))
-		(pin "2" (uuid "bb7a1c73-f892-5afd-be3b-e4c6eca33b91"))
-		(instances (project "sora-0.3" (path "/5335aa43-6e7e-459f-9425-0b3d35652705" (reference "R72") (unit 1))))
+		(pin "1" (uuid "9e77d052-e2c5-52a4-bb4b-5d2f996f5b37"))
+		(pin "2" (uuid "73e876fa-1059-5525-b3e9-ea1368ae639e"))
+		(instances (project "sora-0.3" (path "/5335aa43-6e7e-459f-9425-0b3d35652705" (reference "R23") (unit 1))))
 	)
 	(wire
 		(pts
@@ -17209,7 +17253,7 @@
 		(stroke (width 0) (type default))
 		(uuid "93befe6b-34d6-5490-9bc8-0c24b6dc72ea")
 	)
-	(label "LED_BLUE" (at 137.16 149.86 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "dac462aa-5299-5ddb-9491-06f3b6068e88"))
+	(label "LED_GREEN" (at 137.16 149.86 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "7461a654-15d7-5cb4-ab6a-cf6f5aee39dc"))
 	(wire
 		(pts
 			(xy 147.32 154.94) (xy 149.86 154.94)
@@ -17218,19 +17262,18 @@
 		(uuid "f358b00d-5e64-5afb-ab5e-a245cae24bc3")
 	)
 	(symbol (lib_id "LibreSolar:R") (at 144.78 154.94 90) (unit 1)
-		(exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "94e880c1-c547-5b54-a1dc-dfe7d3a702df")
-		(property "Reference" "R23" (at 144.78 152.94 0) (effects (font (size 1.27 1.27))))
-		(property "Value" "100R" (at 144.78 156.94 0) (effects (font (size 1.27 1.27))))
+		(exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "46e97e3d-3ccf-545f-a163-bdb20e41167a")
+		(property "Reference" "R22" (at 144.78 152.94 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "330R" (at 144.78 156.94 0) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 144.78 154.94 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Datasheet" "~" (at 144.78 154.94 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		
-		(property "Remarks" "100R 0603 (RGB green/blue balanced)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Remarks" "330R 0603 (LED1 Pin5 Red 4.1mA)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Manufacturer" "UNI-ROYAL" (at 144.78 154.94 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "PartNumber" "0603WAF1000T5E" (at 144.78 154.94 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "LCSC" "C22775" (at 144.78 154.94 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(pin "1" (uuid "9e77d052-e2c5-52a4-bb4b-5d2f996f5b37"))
-		(pin "2" (uuid "73e876fa-1059-5525-b3e9-ea1368ae639e"))
-		(instances (project "sora-0.3" (path "/5335aa43-6e7e-459f-9425-0b3d35652705" (reference "R23") (unit 1))))
+		(property "PartNumber" "0603WAF3300T5E" (at 144.78 154.94 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "LCSC" "C23138" (at 144.78 154.94 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "be23a50f-3dbd-5e23-904d-fbc07e2b9b90"))
+		(pin "2" (uuid "285255dc-abe6-5a75-ae36-b5175346e8e7"))
+		(instances (project "sora-0.3" (path "/5335aa43-6e7e-459f-9425-0b3d35652705" (reference "R22") (unit 1))))
 	)
 	(wire
 		(pts
@@ -17239,7 +17282,7 @@
 		(stroke (width 0) (type default))
 		(uuid "eabd75fd-44b8-5f82-b579-bf27a608fc93")
 	)
-	(label "LED_GREEN" (at 137.16 154.94 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "7461a654-15d7-5cb4-ab6a-cf6f5aee39dc"))
+	(label "LED_RED" (at 137.16 154.94 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "59db97e6-0b08-588d-8f3b-cfc53a38c59e"))
 	(wire
 		(pts
 			(xy 147.32 160.02) (xy 149.86 160.02)
@@ -17248,17 +17291,18 @@
 		(uuid "7caf698f-e97d-5bea-b57e-1a31ab7b8d6b")
 	)
 	(symbol (lib_id "LibreSolar:R") (at 144.78 160.02 90) (unit 1)
-		(exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "46e97e3d-3ccf-545f-a163-bdb20e41167a")
-		(property "Reference" "R22" (at 144.78 158.02 0) (effects (font (size 1.27 1.27))))
-		(property "Value" "330R" (at 144.78 162.02 0) (effects (font (size 1.27 1.27))))
+		(exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "d6b643c9-91e8-50c0-92b1-9b749b2e1ed5")
+		(property "Reference" "R72" (at 144.78 158.02 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "100R" (at 144.78 162.02 0) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 144.78 160.02 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Datasheet" "~" (at 144.78 160.02 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Remarks" "100R 0603 (LED1 Pin6 Blue 3.5mA)" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Manufacturer" "UNI-ROYAL" (at 144.78 160.02 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "PartNumber" "0603WAF3300T5E" (at 144.78 160.02 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "LCSC" "C23138" (at 144.78 160.02 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(pin "1" (uuid "be23a50f-3dbd-5e23-904d-fbc07e2b9b90"))
-		(pin "2" (uuid "285255dc-abe6-5a75-ae36-b5175346e8e7"))
-		(instances (project "sora-0.3" (path "/5335aa43-6e7e-459f-9425-0b3d35652705" (reference "R22") (unit 1))))
+		(property "PartNumber" "0603WAF1000T5E" (at 144.78 160.02 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "LCSC" "C22775" (at 144.78 160.02 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "d922c0e7-b9a3-55da-a283-64349c80bdca"))
+		(pin "2" (uuid "bb7a1c73-f892-5afd-be3b-e4c6eca33b91"))
+		(instances (project "sora-0.3" (path "/5335aa43-6e7e-459f-9425-0b3d35652705" (reference "R72") (unit 1))))
 	)
 	(wire
 		(pts
@@ -17267,7 +17311,7 @@
 		(stroke (width 0) (type default))
 		(uuid "7fc7d586-628f-5236-9cdc-e6861b677562")
 	)
-	(label "LED_RED" (at 137.16 160.02 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "59db97e6-0b08-588d-8f3b-cfc53a38c59e"))
+	(label "LED_BLUE" (at 137.16 160.02 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "dac462aa-5299-5ddb-9491-06f3b6068e88"))
 	(wire
 		(pts
 			(xy 160.02 149.86) (xy 162.56 149.86)

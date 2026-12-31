@@ -10,14 +10,14 @@
 
 Amateur open-hardware restoration project for a dead **Boosted Board Extended Range (XR / XRB)** 13S2P battery pack (`101103-4`, Boosted Mini X / V2 / Plus / Stealth CAN protocol).
 
-| `SORA 0.3` (`rev 0.3.4`) — 4-Layer `2 oz` Replacement BMS *(Pre-Prototype CAD)* | 2D Electro-Thermal Simulation *(Sealed XR Cavity, `35 A` / `50 A` / Charge)* |
+| `SORA 0.3` (`rev 0.3.5`) — 4-Layer `2 oz` Replacement BMS *(Pre-Prototype CAD)* | 2D Electro-Thermal Simulation *(Sealed XR Cavity, `35 A` / `50 A` / Charge)* |
 | :---: | :---: |
-| <img src="docs/images/sora03_pcb_3d_iso.png" width="420" alt="BOOSTED SORA 0.3 rev 0.3.4 low-profile 3D isometric PCB view with BQ76952 and ESP32-S3-MINI-1"/> | <img src="docs/images/sora03_thermal_map.png" width="420" alt="2D electro-thermal simulation of BOOSTED SORA 0.3 BMS at 35A, 50A, and 2.2A charging in sealed enclosure"/> |
+| <img src="docs/images/sora03_pcb_3d_iso.png" width="420" alt="BOOSTED SORA 0.3 rev 0.3.5 low-profile 3D isometric PCB view with BQ76952 and ESP32-S3-MINI-1"/> | <img src="docs/images/sora03_thermal_map.png" width="420" alt="2D electro-thermal simulation of BOOSTED SORA 0.3 rev 0.3.5 BMS at 35A, 50A, and 2.2A charging in sealed enclosure"/> |
 
 The repository keeps **two parallel tracks**:
 
 1. **`BOOSTED SORA 0.2` (JBD Smart BMS + Isolated Carrier PCB + ESP32-S3)** — *Built and early road-tested (~10 km on a Mini X).* Bridges an off-the-shelf JBD `SP14S004` BMS to the Boosted ESC via CAN bus (`250 kbps`, 29-bit extended frames).
-2. **`BOOSTED SORA 0.3` (`rev 0.3.4` — Single-Board Replacement BMS, `TI BQ76952` + `ESP32-S3-MINI-1`)** — *CAD-complete and virtually simulated only (NOT yet manufactured or tested).* A 4-layer `2 oz` KiCad 9 board matching the stock `101103-4` outline (`154 × 74/64 mm`), derived from [Libre Solar BMS C1](https://github.com/LibreSolar/bms-c1) (`CERN-OHL-W-2.0`). *(Previous snapshot preserved at tag [`v0.3.3-cad`](https://github.com/marcobruzzonesorasio/Boosted-SORA-XRB-Emulator/tree/v0.3.3-cad).)*
+2. **`BOOSTED SORA 0.3` (`rev 0.3.5` — Single-Board Replacement BMS, `TI BQ76952` + `ESP32-S3-MINI-1`)** — *CAD-complete and electrically simulated (`ngspice` + 2D thermal PDE + Impedora, NOT yet manufactured or powered on).* A 4-layer `2 oz` KiCad 9 board matching the stock `101103-4` outline (`154 × 74/64 mm`), derived from [Libre Solar BMS C1](https://github.com/LibreSolar/bms-c1) (`CERN-OHL-W-2.0`). *(Previous snapshots preserved at tags [`v0.3.3-cad`](https://github.com/marcobruzzonesorasio/Boosted-SORA-XRB-Emulator/tree/v0.3.3-cad) and [`v0.3.4-cad`](https://github.com/marcobruzzonesorasio/Boosted-SORA-XRB-Emulator/tree/v0.3.4-cad).)*
 
 > **Disclaimer:** Everything here is **experimental and work-in-progress**. `SORA 0.2` only has ~10 km of early riding so far; `SORA 0.3` has never been fabricated or powered on. Working with 13S lithium-ion packs (54.6 V, high short-circuit current) carries serious fire and electrical hazards — use these files strictly at your own risk.
 
@@ -50,22 +50,23 @@ Pairs the original 13S2P cell pack with a common-port **JBD `SP14S004`** Smart B
 
 ---
 
-## Track 2 — `BOOSTED SORA 0.3` (`rev 0.3.4` — Single-Board Replacement BMS, KiCad 9)
+## Track 2 — `BOOSTED SORA 0.3` (`rev 0.3.5` — Single-Board Replacement BMS, KiCad 9)
 
-A single-board replacement BMS shaped like the stock `101103-4` (`154 × 74/64 mm`, 172 SMD parts on Top only, height `≤ 4.0 mm`), derived from **[Libre Solar BMS C1](https://github.com/LibreSolar/bms-c1)** (`v0.3.3`, `CERN-OHL-W-2.0`) and adapted for 13S + **`ESP32-S3-MINI-1-N8`**. Shared here before prototype fabrication for open review.
+A single-board replacement BMS shaped like the stock `101103-4` (`154 × 74/64 mm`, 173 SMD parts on Top only, low profile), derived from **[Libre Solar BMS C1](https://github.com/LibreSolar/bms-c1)** (`v0.3.3`, `CERN-OHL-W-2.0`) and adapted for 13S + **`ESP32-S3-MINI-1-N8`**. Qualified via pin-by-pin datasheet audit, live LCSC stock check, and `ngspice` time-domain simulations prior to prototype fabrication.
 
-- **BMS & Power Stage (4-layer `2 oz` ENIG):** TI **`BQ76952`** (13S sensing, hardware OCD/SCD/OV/UV/OT, 17× `20 Ω` `2010` balancing row, 2 on-board NTCs + 3 pack NTCs on `J1`), 4× Infineon **`IPT012N08N5`** high-side MOSFETs, **`200 µΩ`** Vishay Kelvin shunt (`R45`), `30 Ω 25 W` pre-discharge (`R63`/`Q12`), low-profile `2s3p` `4.7 µF 100 V` `1812` bank (`C56..C61`), `SMCJ58A` TVS (`D12`), `MURS360` (`D22`), `MURS320` charge diode (`D25`). **External `50–60 A` (`≥ 60 V DC`) in-line main fuse on `B+` is mandatory.**
-- **MCU, CAN & UI:** `ESP32-S3-MINI-1-N8` (4-layer antenna keep-out), `SN65HVD230` CAN transceiver (`C36` decoupling at `3.27 mm`, split termination, `PESD2CANFD` ESD, 2 SMD pads `J4`), native USB-C (`J3`) with `3.6 V` LDO + Schottky (`U6`/`D27`), push button (`S1`), RGB status LED (`LED1`), 5× pink SoC LEDs (`LED4..LED8`), SMD `RST`/`BOOT` pads (`S2`/`S3`).
-- **Pre-Prototype Checks (`rev 0.3.4`):**
-  - **KiCad 9 DRC:** `0` errors, `0` unconnected pads, `0` schematic-parity issues, `0` courtyard overlaps.
-  - **Impedora `0.37.0`:** **`Nothing to fix or check`** (`0` fails/warnings across the embedded `2 oz` ENIG stackup and JLCPCB/PCBWay/AISLER 4-layer stackups).
-  - **2 oz DFM & IPC-2221B:** min track `0.20 mm` (`> 0.16 mm` JLCPCB `2 oz` limit), min drill `0.30 mm`, fine-pitch pad gaps `≥ 0.175 mm`, HV power pads `P1..P6` spaced `≥ 8.7 mm` with 3 milled `1.0 mm` slots.
-  - **2D Electro-Thermal Simulation (sealed `45 °C` cavity):** estimates `MOSFET Tj ≈ 86 °C` @ `35 A` continuous without pad, dropping to **`~65 °C`** (`~70 °C` on `2/1/1/2 oz`) with an insulating `1.5–2.0 mm` silicone thermal pad against the outer shell (never against the cells).
-  - **Balance header `J1` verified:** `1.00 mm` pitch JST SH (`SM20B-SRSS-TB`), 20/20 pinout and 3× isolated `10 kΩ` pack NTCs confirmed against high-resolution [`lle/boostedBattery`](https://github.com/lle/boostedBattery) teardown photos *(only `S1` `3.8 mm` button actuator height vs. enclosure rubber boot remains to be verified physically)*.
+- **BMS & Power Stage (4-layer `2 oz` ENIG):** TI **`BQ76952`** (13S sensing, `100 V` C0G decoupling `C29`, hardware OCD/SCD/OV/UV/OT, 17× `20 Ω` `2010` balancing row, 2 on-board NTCs + 3 pack NTCs on `J1`), 4× Infineon **`IPT015N10N5`** (`100 V`, `1.5 mΩ`) high-side MOSFETs, **`200 µΩ`** Vishay Kelvin shunt (`R45`), `30 Ω 25 W` pre-discharge (`R63`/`Q12`), low-profile `2s3p` `4.7 µF 100 V` `1812` bank (`C56..C61`) + `R78 (0.1 Ω)`, `SMCJ58A` TVS (`D12`), `MURS360` (`D22`), `MURS320` charge diode (`D25`) + sharp `3.6 V` Zener (`D26 = MMSZ4685T1G`). **External `50–60 A` (`≥ 60 V DC`) in-line main fuse on `B+` is mandatory.**
+- **Power, MCU, CAN & UI:** TI **`LMR38020`** (`80 V 2 A` buck @ `500 kHz`), `ESP32-S3-MINI-1-N8` (4-layer antenna keep-out), `SN65HVD230` CAN transceiver (`C36` at `3.27 mm`, split termination, `PESD2CANFD` ESD, 2 SMD pads `J4`), native USB-C (`J3`) with `3.6 V` LDO + Schottky + `2.2 kΩ` anti-backfeed bleed (`U6`/`D27`/`R79`), push button (`S1`), balanced RGB status LED (`LED1 = S6-3528RGBTA`), 5× pink SoC LEDs (`LED4..LED8`), SMD `RST`/`BOOT` pads (`S2`/`S3`).
+- **Pre-Prototype Qualification (`rev 0.3.5`):**
+  - **KiCad 9 DRC:** `0` errors, `0` unconnected pads, `0` schematic-parity issues, `0` courtyard overlaps (`173` SMD parts).
+  - **Impedora `0.37.0`:** **`Nothing to fix or check`** (`0` fails/warnings across embedded `2 oz` ENIG stackup and JLCPCB/PCBWay/AISLER 4-layer stackups).
+  - **Real `ngspice` Sign-Off (`6/6` scenarios PASS):** `S1` wake/shutdown retention up to `85 °C`, `LMR38020` `500 kHz` buck (`24.9 mV` droop on `+320 mA` Wi-Fi burst), USB-C OR-ing (`VBUS = 0.0001 V` unplugged @ `75 °C` with `R79`), `1000 µF` ESC pre-discharge (`1.48 J` vs `4.5 J` Bourns limit), `100–150 A` SCD kickback (`V_DS = 79–83 V` vs `100 V` `IPT015N10N5` = `+17..+21 V` margin), linear `2.65 V` `/CHG_DETECT`, and balanced `3.5–4.1 mA` `LED1` channels.
+  - **Live LCSC BOM Audit:** **`63/63` unique BOM lines (`173` parts) 100% in stock** (`~$22.86/board` component cost), `2 oz` DFM (`min track 0.20 mm`, `min drill 0.30 mm`, HV power pad gap `≥ 8.7 mm`).
+  - **2D Electro-Thermal Simulation (sealed `45 °C` cavity, `IPT015N10N5`):** estimates `MOSFET Tj ≈ 92.5 °C` @ `35 A` continuous without pad, dropping to **`~68.3 °C`** (`~74.1 °C` on `2/1/1/2 oz`) with an insulating `1.5–2.0 mm` silicone thermal pad against the outer shell (`96.3 °C` even at `50 A` continuous with pad).
+  - **Balance header `J1` verified:** `1.00 mm` pitch JST SH (`SM20B-SRSS-TB`), 20/20 pinout and 3× isolated `10 kΩ` pack NTCs confirmed against high-resolution [`lle/boostedBattery`](https://github.com/lle/boostedBattery) teardown photos *(only `S1`/`R63`/`L2` Z-clearance vs. enclosure lid remains to be checked on physical prototype)*.
 
-| Top View (172 SMD parts, `≤ 4.0 mm`) | Bottom View (`B.Cu` GND plane, stitching & isolation slots) |
+| Top View (173 SMD parts, Top-only) | Bottom View (`B.Cu` GND plane, stitching & isolation slots) |
 | :---: | :---: |
-| <img src="docs/images/sora03_pcb_3d_top.png" width="340" alt="BOOSTED SORA 0.3 rev 0.3.4 4-layer BMS PCB 3D top view with BQ76952 and ESP32-S3-MINI-1"/> | <img src="docs/images/sora03_pcb_3d_bottom.png" width="340" alt="BOOSTED SORA 0.3 rev 0.3.4 PCB 3D bottom view with power pad slots and GND stitching vias"/> |
+| <img src="docs/images/sora03_pcb_3d_top.png" width="340" alt="BOOSTED SORA 0.3 rev 0.3.5 4-layer BMS PCB 3D top view with BQ76952 and ESP32-S3-MINI-1"/> | <img src="docs/images/sora03_pcb_3d_bottom.png" width="340" alt="BOOSTED SORA 0.3 rev 0.3.5 PCB 3D bottom view with power pad slots and GND stitching vias"/> |
 
 ---
 
@@ -78,12 +79,12 @@ A single-board replacement BMS shaped like the stock `101103-4` (`154 × 74/64 m
 - [`xrb_trace_20261208_225830_relabeled.csv`](xrb_trace_20261208_225830_relabeled.csv) — Real Boosted XR (`v2.5.1`) CAN trace.
 - [`hardware/EasyEDA/BOOSTED_SORA_0.2_PCB_65x56mm_EasyEDA.json`](hardware/EasyEDA/BOOSTED_SORA_0.2_PCB_65x56mm_EasyEDA.json) · [`hardware/schema_elettrico_grafico.html`](hardware/schema_elettrico_grafico.html) · [`hardware/schema_elettrico_isolato_PC817.md`](hardware/schema_elettrico_isolato_PC817.md) · [`docs/PROCEDURA_COLLAUDO_HARDWARE.md`](docs/PROCEDURA_COLLAUDO_HARDWARE.md)
 
-### `SORA 0.3` (`rev 0.3.4`, `hardware/SORA_0.3/` — `CERN-OHL-W-2.0`)
+### `SORA 0.3` (`rev 0.3.5`, `hardware/SORA_0.3/` — `CERN-OHL-W-2.0`)
 - **KiCad 9 Project:** [`hardware/SORA_0.3/kicad/sora-0.3.kicad_pro`](hardware/SORA_0.3/kicad/sora-0.3.kicad_pro) (self-contained 5 schematics + 4-layer PCB + local libraries).
 - **Docs & Drawings:** [`SORA_0.3_ARCHITETTURA.md`](hardware/SORA_0.3/SORA_0.3_ARCHITETTURA.md) · [`SORA_0.3_ANALISI_TERMICA_SICUREZZA.md`](hardware/SORA_0.3/SORA_0.3_ANALISI_TERMICA_SICUREZZA.md) · [`SORA_0.3_schematic.pdf`](hardware/SORA_0.3/SORA_0.3_schematic.pdf) · [`SORA_0.3_pcb_layers.pdf`](hardware/SORA_0.3/SORA_0.3_pcb_layers.pdf) · [`SORA_0.3_pcb_layout.pdf`](hardware/SORA_0.3/SORA_0.3_pcb_layout.pdf) · [`SORA_0.3_outline_101103-4.dxf`](hardware/SORA_0.3/SORA_0.3_outline_101103-4.dxf) · [`SORA_0.3_dima_1a1.svg`](hardware/SORA_0.3/SORA_0.3_dima_1a1.svg)
 - **Production & DFM (`hardware/SORA_0.3/production/`):**
-  - [`SORA_0.3_rev0.3.4_Gerbers_Drill.zip`](hardware/SORA_0.3/production/SORA_0.3_rev0.3.4_Gerbers_Drill.zip) (Gerbers + separated `PTH`/`NPTH` drills) · [`SORA_0.3_rev0.3.4_ODB++.zip`](hardware/SORA_0.3/production/SORA_0.3_rev0.3.4_ODB++.zip) (Siemens PCBflow / Eurocircuits) · [`SORA_0.3_rev0.3.4_IPC2581.zip`](hardware/SORA_0.3/production/SORA_0.3_rev0.3.4_IPC2581.zip)
-  - [`SORA_0.3_rev0.3.4_BOM_JLCPCB.csv`](hardware/SORA_0.3/production/SORA_0.3_rev0.3.4_BOM_JLCPCB.csv) · [`SORA_0.3_rev0.3.4_CPL_JLCPCB.csv`](hardware/SORA_0.3/production/SORA_0.3_rev0.3.4_CPL_JLCPCB.csv) · [`SORA_0.3_rev0.3.4_BOM_Full_Turnkey.csv`](hardware/SORA_0.3/production/SORA_0.3_rev0.3.4_BOM_Full_Turnkey.csv) · [`SORA_0.3_rev0.3.4_CPL_Standard_KiCad.csv`](hardware/SORA_0.3/production/SORA_0.3_rev0.3.4_CPL_Standard_KiCad.csv) · [`ISTRUZIONI_ORDINE_PCBA.md`](hardware/SORA_0.3/production/ISTRUZIONI_ORDINE_PCBA.md)
+  - [`SORA_0.3_rev0.3.5_Gerbers_Drill.zip`](hardware/SORA_0.3/production/SORA_0.3_rev0.3.5_Gerbers_Drill.zip) (Gerbers + separated `PTH`/`NPTH` drills) · [`SORA_0.3_rev0.3.5_ODB++.zip`](hardware/SORA_0.3/production/SORA_0.3_rev0.3.5_ODB++.zip) (Siemens PCBflow / Eurocircuits) · [`SORA_0.3_rev0.3.5_IPC2581.zip`](hardware/SORA_0.3/production/SORA_0.3_rev0.3.5_IPC2581.zip)
+  - [`SORA_0.3_rev0.3.5_BOM_JLCPCB.csv`](hardware/SORA_0.3/production/SORA_0.3_rev0.3.5_BOM_JLCPCB.csv) · [`SORA_0.3_rev0.3.5_CPL_JLCPCB.csv`](hardware/SORA_0.3/production/SORA_0.3_rev0.3.5_CPL_JLCPCB.csv) · [`SORA_0.3_rev0.3.5_BOM_Full_Turnkey.csv`](hardware/SORA_0.3/production/SORA_0.3_rev0.3.5_BOM_Full_Turnkey.csv) · [`SORA_0.3_rev0.3.5_CPL_Standard_KiCad.csv`](hardware/SORA_0.3/production/SORA_0.3_rev0.3.5_CPL_Standard_KiCad.csv) · [`ISTRUZIONI_ORDINE_PCBA.md`](hardware/SORA_0.3/production/ISTRUZIONI_ORDINE_PCBA.md)
 
 ---
 

@@ -6,8 +6,8 @@
 	(paper "A4")
 	(title_block
 		(title "BOOSTED SORA 0.3 — 13S XR BMS")
-		(date "2026-12-27")
-		(rev "0.3.4")
+		(date "2026-12-31")
+		(rev "0.3.5")
 		(company "Marco Bruzzone Sorasio")
 		(comment 1 "Repo: github.com/marcobruzzonesorasio/Boosted-SORA-XRB-Emulator")
 		(comment 2 "Based on Libre Solar BMS C1 v0.3.3 (Martin Jäger, libre.solar)")
@@ -6392,7 +6392,7 @@
 		(stroke (width 0) (type default))
 		(uuid "339ed7c1-3457-5e41-a488-b2ad4116572e")
 	)
-	(hierarchical_label "LED_RED" (shape output) (at 165.10 106.68 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "5c73204b-925a-516b-a69c-3f7702942d47"))
+	(hierarchical_label "LED_BLUE" (shape output) (at 165.10 106.68 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "5c73204b-925a-516b-a69c-3f7702942d47"))
 	(wire
 		(pts
 			(xy 160.02 109.22) (xy 165.10 109.22)
@@ -6400,7 +6400,7 @@
 		(stroke (width 0) (type default))
 		(uuid "3fecd7da-15fb-5d38-a298-216af7eaf6d2")
 	)
-	(hierarchical_label "LED_GREEN" (shape output) (at 165.10 109.22 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "ffcebe9e-a43c-5da9-9ee8-1bf3bcc0b56d"))
+	(hierarchical_label "LED_RED" (shape output) (at 165.10 109.22 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "ffcebe9e-a43c-5da9-9ee8-1bf3bcc0b56d"))
 	(wire
 		(pts
 			(xy 160.02 111.76) (xy 165.10 111.76)
@@ -6408,7 +6408,7 @@
 		(stroke (width 0) (type default))
 		(uuid "196532ef-be3e-5ec8-ac79-7cdf1468b5da")
 	)
-	(hierarchical_label "LED_BLUE" (shape output) (at 165.10 111.76 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "648351be-c89b-546e-b6ea-e98baa2877d1"))
+	(hierarchical_label "LED_GREEN" (shape output) (at 165.10 111.76 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "648351be-c89b-546e-b6ea-e98baa2877d1"))
 	(wire
 		(pts
 			(xy 160.02 114.30) (xy 165.10 114.30)

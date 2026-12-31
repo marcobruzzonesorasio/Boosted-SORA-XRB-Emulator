@@ -6,8 +6,8 @@
 	(paper "A4")
 	(title_block
 		(title "BOOSTED SORA 0.3 — 13S XR BMS")
-		(date "2026-12-27")
-		(rev "0.3.4")
+		(date "2026-12-31")
+		(rev "0.3.5")
 		(company "Marco Bruzzone Sorasio")
 		(comment 1 "Repo: github.com/marcobruzzonesorasio/Boosted-SORA-XRB-Emulator")
 		(comment 2 "Based on Libre Solar BMS C1 v0.3.3 (Martin Jäger, libre.solar)")
@@ -3785,7 +3785,7 @@
 				)
 			)
 		)
-		(property "Value" "LMR38010"
+		(property "Value" "LMR38020"
 			(at 147.32 71.12 0)
 			(effects
 				(font
@@ -3830,7 +3830,7 @@
 				(hide yes)
 			)
 		)
-		(property "PartNumber" "LMR38010SDDAR"
+		(property "PartNumber" "LMR38020SDDAR"
 			(at 147.32 81.28 0)
 			(effects
 				(font
@@ -3839,7 +3839,7 @@
 				(hide yes)
 			)
 		)
-		(property "Remarks" "Alternative: LMR38020SDDAR"
+		(property "Remarks" "2A 80V Buck (alt: LMR38010SDDAR)"
 			(at 147.32 81.28 0)
 			(effects
 				(font

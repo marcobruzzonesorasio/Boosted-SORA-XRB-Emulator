@@ -6,8 +6,8 @@
 	(paper "A4")
 	(title_block
 		(title "BOOSTED SORA 0.3 — 13S XR BMS")
-		(date "2026-12-27")
-		(rev "0.3.4")
+		(date "2026-12-31")
+		(rev "0.3.5")
 		(company "Marco Bruzzone Sorasio")
 		(comment 1 "Repo: github.com/marcobruzzonesorasio/Boosted-SORA-XRB-Emulator")
 		(comment 2 "Based on Libre Solar BMS C1 v0.3.3 (Martin Jäger, libre.solar)")
@@ -5587,7 +5587,7 @@
 				(hide yes)
 			)
 		)
-		(property "PartNumber" "0603WAF1005T5E"
+		(property "PartNumber" "0603WAJ0106T5E"
 			(at 15.24 127 0)
 			(effects
 				(font
@@ -5596,7 +5596,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C7250"
+		(property "LCSC" "C26097"
 			(at 78.74 60.96 0)
 			(effects
 				(font
@@ -5680,7 +5680,7 @@
 				(hide yes)
 			)
 		)
-		(property "PartNumber" "0603WAF1005T5E"
+		(property "PartNumber" "0603WAJ0106T5E"
 			(at 27.94 121.92 0)
 			(effects
 				(font
@@ -5689,7 +5689,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C7250"
+		(property "LCSC" "C26097"
 			(at 149.86 55.88 0)
 			(effects
 				(font
@@ -6161,7 +6161,7 @@
 				)
 			)
 		)
-		(property "Value" "IPT012N08N5"
+		(property "Value" "IPT015N10N5"
 			(at 96.52 90.17 90)
 			(effects
 				(font
@@ -6205,7 +6205,7 @@
 				(hide yes)
 			)
 		)
-		(property "PartNumber" "IPT012N08N5"
+		(property "PartNumber" "IPT015N10N5"
 			(at 96.52 83.82 0)
 			(effects
 				(font
@@ -6214,7 +6214,7 @@
 				(hide yes)
 			)
 		)
-		(property "Remarks" "Alternative: Huayi HYG012N08NS1TA"
+		(property "Remarks" "100V 1.5mOhm TOLL (rev 0.3.5 SCD margin)"
 			(at 96.52 83.82 0)
 			(effects
 				(font
@@ -6223,7 +6223,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C531199"
+		(property "LCSC" "C108964"
 			(at 96.52 83.82 0)
 			(effects
 				(font
@@ -7081,7 +7081,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "UNI-ROYAL"
+		(property "Manufacturer" "YAGEO"
 			(at 203.2 -2.54 0)
 			(effects
 				(font
@@ -7090,7 +7090,7 @@
 				(hide yes)
 			)
 		)
-		(property "PartNumber" "0603WAF470JT5E"
+		(property "PartNumber" "RC0603FR-0747RL"
 			(at 203.2 -2.54 0)
 			(effects
 				(font
@@ -7099,7 +7099,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C23182"
+		(property "LCSC" "C114623"
 			(at 137.16 60.96 0)
 			(effects
 				(font
@@ -7762,7 +7762,7 @@
 				)
 			)
 		)
-		(property "Value" "IPT012N08N5"
+		(property "Value" "IPT015N10N5"
 			(at 96.52 72.39 90)
 			(effects
 				(font
@@ -7806,7 +7806,7 @@
 				(hide yes)
 			)
 		)
-		(property "PartNumber" "IPT012N08N5"
+		(property "PartNumber" "IPT015N10N5"
 			(at 96.52 66.04 0)
 			(effects
 				(font
@@ -7815,7 +7815,7 @@
 				(hide yes)
 			)
 		)
-		(property "Remarks" "Alternative: Huayi HYG012N08NS1TA"
+		(property "Remarks" "100V 1.5mOhm TOLL (rev 0.3.5 SCD margin)"
 			(at 96.52 66.04 0)
 			(effects
 				(font
@@ -7824,7 +7824,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C531199"
+		(property "LCSC" "C108964"
 			(at 96.52 66.04 0)
 			(effects
 				(font
@@ -7903,7 +7903,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "UNI-ROYAL"
+		(property "Manufacturer" "YAGEO"
 			(at 154.94 15.24 0)
 			(effects
 				(font
@@ -7912,7 +7912,7 @@
 				(hide yes)
 			)
 		)
-		(property "PartNumber" "0603WAF470JT5E"
+		(property "PartNumber" "RC0603FR-0747RL"
 			(at 154.94 15.24 0)
 			(effects
 				(font
@@ -7921,7 +7921,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C23182"
+		(property "LCSC" "C114623"
 			(at 88.9 78.74 0)
 			(effects
 				(font
@@ -8005,7 +8005,7 @@
 				(hide yes)
 			)
 		)
-		(property "PartNumber" "0603WAF1005T5E"
+		(property "PartNumber" "0603WAJ0106T5E"
 			(at 167.64 129.54 0)
 			(effects
 				(font
@@ -8014,7 +8014,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C7250"
+		(property "LCSC" "C26097"
 			(at 231.14 63.5 0)
 			(effects
 				(font
@@ -8184,7 +8184,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "UNI-ROYAL"
+		(property "Manufacturer" "YAGEO"
 			(at 154.94 -2.54 0)
 			(effects
 				(font
@@ -8193,7 +8193,7 @@
 				(hide yes)
 			)
 		)
-		(property "PartNumber" "0603WAF470JT5E"
+		(property "PartNumber" "RC0603FR-0747RL"
 			(at 154.94 -2.54 0)
 			(effects
 				(font
@@ -8202,7 +8202,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C23182"
+		(property "LCSC" "C114623"
 			(at 88.9 60.96 0)
 			(effects
 				(font
@@ -8692,7 +8692,7 @@
 				)
 			)
 		)
-		(property "Value" "IPT012N08N5"
+		(property "Value" "IPT015N10N5"
 			(at 129.54 72.39 90)
 			(effects
 				(font
@@ -8736,7 +8736,7 @@
 				(hide yes)
 			)
 		)
-		(property "PartNumber" "IPT012N08N5"
+		(property "PartNumber" "IPT015N10N5"
 			(at 129.54 66.04 0)
 			(effects
 				(font
@@ -8745,7 +8745,7 @@
 				(hide yes)
 			)
 		)
-		(property "Remarks" "Alternative: Huayi HYG012N08NS1TA"
+		(property "Remarks" "100V 1.5mOhm TOLL (rev 0.3.5 SCD margin)"
 			(at 129.54 66.04 0)
 			(effects
 				(font
@@ -8754,7 +8754,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C531199"
+		(property "LCSC" "C108964"
 			(at 129.54 66.04 0)
 			(effects
 				(font
@@ -9045,7 +9045,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "UNI-ROYAL"
+		(property "Manufacturer" "YAGEO"
 			(at 203.2 15.24 0)
 			(effects
 				(font
@@ -9054,7 +9054,7 @@
 				(hide yes)
 			)
 		)
-		(property "PartNumber" "0603WAF470JT5E"
+		(property "PartNumber" "RC0603FR-0747RL"
 			(at 203.2 15.24 0)
 			(effects
 				(font
@@ -9063,7 +9063,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C23182"
+		(property "LCSC" "C114623"
 			(at 137.16 78.74 0)
 			(effects
 				(font
@@ -9105,7 +9105,7 @@
 				)
 			)
 		)
-		(property "Value" "IPT012N08N5"
+		(property "Value" "IPT015N10N5"
 			(at 129.54 90.17 90)
 			(effects
 				(font
@@ -9149,7 +9149,7 @@
 				(hide yes)
 			)
 		)
-		(property "PartNumber" "IPT012N08N5"
+		(property "PartNumber" "IPT015N10N5"
 			(at 129.54 83.82 0)
 			(effects
 				(font
@@ -9158,7 +9158,7 @@
 				(hide yes)
 			)
 		)
-		(property "Remarks" "Alternative: Huayi HYG012N08NS1TA"
+		(property "Remarks" "100V 1.5mOhm TOLL (rev 0.3.5 SCD margin)"
 			(at 129.54 83.82 0)
 			(effects
 				(font
@@ -9167,7 +9167,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C531199"
+		(property "LCSC" "C108964"
 			(at 129.54 83.82 0)
 			(effects
 				(font
@@ -9246,7 +9246,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "UNI-ROYAL"
+		(property "Manufacturer" "YAGEO"
 			(at 124.46 -2.54 0)
 			(effects
 				(font
@@ -9255,7 +9255,7 @@
 				(hide yes)
 			)
 		)
-		(property "PartNumber" "0603WAF470JT5E"
+		(property "PartNumber" "RC0603FR-0747RL"
 			(at 187.96 63.5 0)
 			(effects
 				(font
@@ -9282,7 +9282,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C23182"
+		(property "LCSC" "C114623"
 			(at 187.96 63.5 0)
 			(effects
 				(font

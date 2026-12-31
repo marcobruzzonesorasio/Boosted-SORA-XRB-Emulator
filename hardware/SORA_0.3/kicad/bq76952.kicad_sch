@@ -6,8 +6,8 @@
 	(paper "A4")
 	(title_block
 		(title "BOOSTED SORA 0.3 — 13S XR BMS")
-		(date "2026-12-27")
-		(rev "0.3.4")
+		(date "2026-12-31")
+		(rev "0.3.5")
 		(company "Marco Bruzzone Sorasio")
 		(comment 1 "Repo: github.com/marcobruzzonesorasio/Boosted-SORA-XRB-Emulator")
 		(comment 2 "Based on Libre Solar BMS C1 v0.3.3 (Martin Jäger, libre.solar)")
@@ -6689,7 +6689,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "Samsung Electro-Mechanics"
+		(property "Manufacturer" "CCTC"
 			(at 81.28 114.3 0)
 			(effects
 				(font
@@ -6707,7 +6707,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C14858"
+		(property "LCSC" "C282495"
 			(at 81.28 114.3 0)
 			(effects
 				(font
@@ -6716,7 +6716,7 @@
 				(hide yes)
 			)
 		)
-		(property "PartNumber" "CL10C101JB8NNNC"
+		(property "PartNumber" "TCC0603COG101J101CT"
 			(at 81.28 114.3 0)
 			(effects
 				(font
@@ -10758,7 +10758,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "Samsung Electro-Mechanics"
+		(property "Manufacturer" "CCTC"
 			(at 60.96 193.04 0)
 			(effects
 				(font
@@ -10776,7 +10776,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C14858"
+		(property "LCSC" "C282495"
 			(at 137.16 162.56 0)
 			(effects
 				(font
@@ -10785,7 +10785,7 @@
 				(hide yes)
 			)
 		)
-		(property "PartNumber" "CL10C101JB8NNNC"
+		(property "PartNumber" "TCC0603COG101J101CT"
 			(at 137.16 162.56 0)
 			(effects
 				(font
@@ -11666,7 +11666,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "Samsung Electro-Mechanics"
+		(property "Manufacturer" "CCTC"
 			(at 81.28 193.04 0)
 			(effects
 				(font
@@ -11684,7 +11684,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C14858"
+		(property "LCSC" "C282495"
 			(at 157.48 162.56 0)
 			(effects
 				(font
@@ -11693,7 +11693,7 @@
 				(hide yes)
 			)
 		)
-		(property "PartNumber" "CL10C101JB8NNNC"
+		(property "PartNumber" "TCC0603COG101J101CT"
 			(at 157.48 162.56 0)
 			(effects
 				(font
@@ -12430,7 +12430,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "Samsung Electro-Mechanics"
+		(property "Manufacturer" "CCTC"
 			(at 71.12 193.04 0)
 			(effects
 				(font
@@ -12448,7 +12448,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C14858"
+		(property "LCSC" "C282495"
 			(at 147.32 162.56 0)
 			(effects
 				(font
@@ -12457,7 +12457,7 @@
 				(hide yes)
 			)
 		)
-		(property "PartNumber" "CL10C101JB8NNNC"
+		(property "PartNumber" "TCC0603COG101J101CT"
 			(at 147.32 162.56 0)
 			(effects
 				(font
@@ -12534,7 +12534,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "Samsung Electro-Mechanics"
+		(property "Manufacturer" "CCTC"
 			(at 50.8 193.04 0)
 			(effects
 				(font
@@ -12552,7 +12552,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C14858"
+		(property "LCSC" "C282495"
 			(at 127 162.56 0)
 			(effects
 				(font
@@ -12561,7 +12561,7 @@
 				(hide yes)
 			)
 		)
-		(property "PartNumber" "CL10C101JB8NNNC"
+		(property "PartNumber" "TCC0603COG101J101CT"
 			(at 127 162.56 0)
 			(effects
 				(font
@@ -14608,7 +14608,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "Samsung Electro-Mechanics"
+		(property "Manufacturer" "CCTC"
 			(at 7.62 86.36 0)
 			(effects
 				(font
@@ -14617,7 +14617,7 @@
 				(hide yes)
 			)
 		)
-		(property "PartNumber" "CL10C101JB8NNNC"
+		(property "PartNumber" "TCC0603COG101J101CT"
 			(at 7.62 86.36 0)
 			(effects
 				(font
@@ -14635,7 +14635,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C14858"
+		(property "LCSC" "C282495"
 			(at 83.82 55.88 0)
 			(effects
 				(font
@@ -16227,9 +16227,9 @@
 		(property "Value" "100pF" (at 170.18 163.83 0) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 167.64 162.56 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Datasheet" "~" (at 167.64 162.56 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "Manufacturer" "Samsung Electro-Mechanics" (at 167.64 162.56 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "PartNumber" "CL10C101JB8NNNC" (at 167.64 162.56 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "LCSC" "C14858" (at 167.64 162.56 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Manufacturer" "CCTC" (at 167.64 162.56 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "PartNumber" "TCC0603COG101J101CT" (at 167.64 162.56 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "LCSC" "C282495" (at 167.64 162.56 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(pin "1" (uuid "9c06cbe1-d558-5834-b16a-c95ec1cbd6ee"))
 		(pin "2" (uuid "a98a5f61-3fac-54a0-bc29-4252c0931aef"))
 		(instances (project "sora-0.3" (path "/5335aa43-6e7e-459f-9425-0b3d35652705/00000000-0000-0000-0000-00005c64ed50" (reference "C53") (unit 1))))
